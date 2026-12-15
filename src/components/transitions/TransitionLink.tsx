@@ -14,9 +14,22 @@ interface TransitionLinkProps {
   style?: CSSProperties;
   target?: React.HTMLAttributeAnchorTarget;
   rel?: string;
+  "aria-current"?: React.AriaAttributes["aria-current"];
+  "aria-label"?: string;
 }
 
-export function TransitionLink({ href, id, children, className, onClick, style, target, rel }: TransitionLinkProps) {
+export function TransitionLink({
+  href,
+  id,
+  children,
+  className,
+  onClick,
+  style,
+  target,
+  rel,
+  "aria-current": ariaCurrent,
+  "aria-label": ariaLabel,
+}: TransitionLinkProps) {
   const pathname = usePathname();
   const ctx = useTransitionSafe();
 
@@ -53,6 +66,8 @@ export function TransitionLink({ href, id, children, className, onClick, style, 
       onClick={handleClick}
       target={target}
       rel={rel}
+      aria-current={ariaCurrent}
+      aria-label={ariaLabel}
       aria-disabled={isTransitioning}
       style={{
         ...style,

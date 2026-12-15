@@ -1,19 +1,42 @@
 import type { Metadata } from "next";
-import { DM_Serif_Display, Inter, Playfair_Display } from "next/font/google";
+import { Cormorant_Garamond, DM_Serif_Display, Inter, Jost, Mulish, Playfair_Display } from "next/font/google";
 import { AppShell } from "@/components/layout/AppShell";
 import { getImageUrl, getNavigation, getSettings } from "@/lib/api";
 import { THEME_PRESETS, generateThemeCSS } from "@/lib/themes";
 import "./globals.css";
 
+// Polices du thème par défaut « Hélène » (maquette fichier-mix).
+const cormorant = Cormorant_Garamond({
+  style: ["normal", "italic"],
+  subsets: ["latin"],
+  variable: "--font-cormorant",
+  display: "swap",
+});
+
+const jost = Jost({
+  weight: ["400", "500"],
+  subsets: ["latin"],
+  variable: "--font-jost",
+  display: "swap",
+});
+
+const mulish = Mulish({
+  weight: ["300", "400", "600"],
+  subsets: ["latin"],
+  variable: "--font-mulish",
+  display: "swap",
+});
+
+// Polices des autres thèmes : pas de préchargement, le fichier n'est
+// téléchargé que si le thème actif l'utilise.
 const dmSerif = DM_Serif_Display({
   weight: "400",
   subsets: ["latin"],
   variable: "--font-serif",
   display: "swap",
+  preload: false,
 });
 
-// Police de titre du thème Spa Luxe : pas de préchargement, le fichier n'est
-// téléchargé que si le thème actif l'utilise.
 const playfair = Playfair_Display({
   subsets: ["latin"],
   style: ["normal", "italic"],
@@ -26,6 +49,7 @@ const inter = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
+  preload: false,
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -43,30 +67,30 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  let themeCSS = generateThemeCSS(THEME_PRESETS.ayurveda);
+  let themeCSS = generateThemeCSS(THEME_PRESETS.helene);
   let initialSettings = await getSettings();
   const initialNavigation = await getNavigation();
 
   try {
     const settings = initialSettings;
-    const preset = THEME_PRESETS[settings.appearance.themePreset] ?? THEME_PRESETS.ayurveda;
+    const preset = THEME_PRESETS[settings.appearance.themePreset] ?? THEME_PRESETS.helene;
     const customAccentColor = settings.appearance.useCustomAccent
       ? settings.appearance.customAccentColor || undefined
       : undefined;
     themeCSS = generateThemeCSS(preset, customAccentColor);
   } catch {
-    themeCSS = generateThemeCSS(THEME_PRESETS.ayurveda);
+    themeCSS = generateThemeCSS(THEME_PRESETS.helene);
     initialSettings = await getSettings();
   }
 
   const bodyBackgroundImage = getImageUrl(initialSettings.appearance.bodyBackgroundImage);
 
   return (
-    <html lang="fr" className={`${dmSerif.variable} ${playfair.variable} ${inter.variable}`}>
+    <html lang="fr" className={`${cormorant.variable} ${jost.variable} ${mulish.variable} ${dmSerif.variable} ${playfair.variable} ${inter.variable}`}>
       <head>
         <style dangerouslySetInnerHTML={{ __html: themeCSS }} />
       </head>
-      <body className="font-sans antialiased">
+      <body className="antialiased">
         {/* Background fixe - ne bouge jamais entre les pages */}
         <div
           className="fixed-background"

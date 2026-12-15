@@ -12,6 +12,7 @@ function isInternalUrl(url: string): boolean {
 
 function getFooterClassName(themePreset: PublicSettings["appearance"]["themePreset"]): string {
   const themeClasses: Record<PublicSettings["appearance"]["themePreset"], string> = {
+    helene: "footer-theme-helene",
     ayurveda: "footer-theme-ayurveda",
     "spa-luxe": "footer-theme-spa-luxe",
     nature: "footer-theme-nature",
@@ -19,7 +20,7 @@ function getFooterClassName(themePreset: PublicSettings["appearance"]["themePres
     energique: "footer-theme-energique",
   };
 
-  return themeClasses[themePreset] ?? themeClasses.ayurveda;
+  return themeClasses[themePreset] ?? themeClasses.helene;
 }
 
 const FOOTER_STYLES: ReadonlyArray<PublicSettings["footer"]["style"]> = ["light", "theme", "dark", "transparent", "custom"];
@@ -89,139 +90,113 @@ export function Footer({ initialSettings }: FooterProps) {
   const requestedStyle = FOOTER_STYLES.includes(settings.footer.style) ? settings.footer.style : "light";
   const footerStyle = requestedStyle === "custom" && !customFooterStyle ? "light" : requestedStyle;
 
+  const mutedStyle: CSSProperties = { color: "var(--footer-text-muted)" };
+  const columnTitleClass = "block-caps mb-4";
+  const columnListClass = "space-y-2 text-sm leading-[1.5]";
+  const quickLinkClass = "footer-link block-caps font-normal";
+
   return (
     <footer
-      className={`site-footer ${footerThemeClassName} footer-style-${footerStyle} relative mx-4 mb-4 overflow-hidden py-16 md:mx-6`}
+      className={`site-footer ${footerThemeClassName} footer-style-${footerStyle} relative overflow-hidden pt-12 pb-28 md:pt-14 md:pb-10`}
       style={customFooterStyle}
     >
       <div className="footer-pattern" aria-hidden="true" />
-      <div className="relative z-10 mx-auto max-w-7xl px-6">
-        <div className="grid gap-12 md:grid-cols-4">
-          {/* Titre + Description + Réseaux sociaux */}
-          <div className="md:col-span-2">
-            <h3 className="mb-4 font-[family-name:var(--font-heading)] text-2xl drop-shadow-sm">{settings.general.siteName}</h3>
-            <p
-              className="mb-6 max-w-md break-words"
-              style={{ color: "var(--footer-text-muted, #A8A29E)" }}
-            >
+      <div className="site-container relative z-10">
+        <div
+          className="grid gap-x-8 gap-y-10 border-b pb-8 md:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]"
+          style={{ borderColor: "var(--footer-border)" }}
+        >
+          {/* Nom + description + réseaux sociaux */}
+          <div className="min-w-0">
+            <p className="font-[family-name:var(--font-heading)] text-2xl leading-[1.2] font-medium">{settings.general.siteName}</p>
+            <p className="mt-1.5 max-w-sm text-[13px] leading-[1.5] break-words" style={mutedStyle}>
               {settings.footer.customDescription || settings.general.defaultMetaDescription}
             </p>
             {(settings.footer.showSocialLinks ?? true) && (
-              <div className="flex gap-4">
-                {settings.social.instagram ? (
-                  <a
-                    href={settings.social.instagram}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="footer-link text-sm transition"
-                    style={{ color: "var(--footer-text-muted, #A8A29E)" }}
-                  >
-                    Instagram
-                  </a>
-                ) : null}
-                {settings.social.facebook ? (
-                  <a
-                    href={settings.social.facebook}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="footer-link text-sm transition"
-                    style={{ color: "var(--footer-text-muted, #A8A29E)" }}
-                  >
-                    Facebook
-                  </a>
-                ) : null}
-                {settings.social.linkedin ? (
-                  <a
-                    href={settings.social.linkedin}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="footer-link text-sm transition"
-                    style={{ color: "var(--footer-text-muted, #A8A29E)" }}
-                  >
-                    LinkedIn
-                  </a>
-                ) : null}
+              <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
+                {[
+                  { label: "Instagram", url: settings.social.instagram },
+                  { label: "Facebook", url: settings.social.facebook },
+                  { label: "LinkedIn", url: settings.social.linkedin },
+                ].map((network) =>
+                  network.url ? (
+                    <a key={network.label} href={network.url} target="_blank" rel="noreferrer" className={quickLinkClass} style={mutedStyle}>
+                      {network.label}
+                    </a>
+                  ) : null,
+                )}
               </div>
             )}
           </div>
 
-          {/* Navigation + Contact : flex sur mobile, colonnes séparées sur desktop */}
-          <div className="flex flex-col gap-10 sm:flex-row sm:gap-8 md:contents">
-            <div className="min-w-0 flex-1">
-              <h4 className="mb-4 font-medium drop-shadow-sm">Navigation</h4>
-              <ul className="space-y-2" style={{ color: "var(--footer-text-muted, #A8A29E)" }}>
-                {quickLinks.map((link) => (
-                  <li key={`${link.label}-${link.url}`}>
-                    {isInternalUrl(link.url) ? (
-                      <TransitionLink href={link.url} className="footer-link transition">
-                        {link.label}
-                      </TransitionLink>
-                    ) : (
-                      <a href={link.url} className="footer-link transition" target="_blank" rel="noreferrer">
-                        {link.label}
-                      </a>
-                    )}
+          <nav className="min-w-0" aria-label="Navigation du pied de page">
+            <ul className="space-y-3.5">
+              {quickLinks.map((link) => (
+                <li key={`${link.label}-${link.url}`}>
+                  {isInternalUrl(link.url) ? (
+                    <TransitionLink href={link.url} className={quickLinkClass}>
+                      {link.label}
+                    </TransitionLink>
+                  ) : (
+                    <a href={link.url} className={quickLinkClass} target="_blank" rel="noreferrer">
+                      {link.label}
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {(settings.footer.showContactInfo ?? true) && (
+            <div className="min-w-0">
+              <h3 className={columnTitleClass}>Contact</h3>
+              <ul className={columnListClass} style={mutedStyle}>
+                {settings.footer.addressDisplay === "summary" ? (
+                  <li>{settings.footer.addressSummary || "Plusieurs lieux de massage"}</li>
+                ) : footerLocations.map((location, index) => (
+                  <li key={`${location.street}-${index}`} className="break-words">
+                    {location.label ? <span className="block font-semibold">{location.label}</span> : null}
+                    <span className="block">{location.street}</span>
+                    <span className="block">{[location.postalCode, location.city].filter(Boolean).join(" ")}</span>
                   </li>
                 ))}
+                <li className="pt-1">
+                  <a href={`tel:${telHref}`} className="footer-link">
+                    {settings.contact.phone}
+                  </a>
+                </li>
+                <li>
+                  <a href={`mailto:${settings.contact.email}`} className="footer-link break-all">
+                    {settings.contact.email}
+                  </a>
+                </li>
               </ul>
             </div>
+          )}
 
-            {(settings.footer.showContactInfo ?? true) && (
-              <div className="min-w-0 flex-1">
-                <h4 className="mb-4 font-medium drop-shadow-sm">Contact</h4>
-                <ul className="space-y-2" style={{ color: "var(--footer-text-muted, #A8A29E)" }}>
-                  {settings.footer.addressDisplay === "summary" ? (
-                    <li>{settings.footer.addressSummary || "Plusieurs lieux de massage"}</li>
-                  ) : footerLocations.map((location, index) => (
-                    <li key={`${location.street}-${index}`} className="space-y-0.5 break-words">
-                      {location.label ? <span className="block font-medium">{location.label}</span> : null}
-                      <span className="block">{location.street}</span>
-                      <span className="block">{[location.postalCode, location.city].filter(Boolean).join(" ")}</span>
-                    </li>
-                  ))}
-                  <li className="pt-2">
-                    <a href={`tel:${telHref}`} className="footer-link transition">
-                      {settings.contact.phone}
-                    </a>
+          {(settings.footer.showHours ?? false) && settings.hours.schedule.length > 0 && (
+            <div className="min-w-0">
+              <h3 className={columnTitleClass}>Horaires</h3>
+              <ul className={columnListClass} style={mutedStyle}>
+                {settings.hours.schedule.map((slot, index) => (
+                  <li key={index}>
+                    <span className="font-semibold">{slot.days}</span> : {slot.hours}
                   </li>
-                  <li>
-                    <a href={`mailto:${settings.contact.email}`} className="footer-link break-all transition">
-                      {settings.contact.email}
-                    </a>
-                  </li>
-                </ul>
-              </div>
-            )}
-
-            {(settings.footer.showHours ?? false) && settings.hours.schedule.length > 0 && (
-              <div className="min-w-0 flex-1">
-                <h4 className="mb-4 font-medium drop-shadow-sm">Horaires</h4>
-                <ul className="space-y-2" style={{ color: "var(--footer-text-muted, #A8A29E)" }}>
-                  {settings.hours.schedule.map((slot, index) => (
-                    <li key={index}>
-                      <span className="font-medium">{slot.days}</span>: {slot.hours}
-                    </li>
-                  ))}
-                  {settings.hours.closedMessage && (
-                    <li className="pt-2 text-sm italic">{settings.hours.closedMessage}</li>
-                  )}
-                </ul>
-              </div>
-            )}
-          </div>
+                ))}
+                {settings.hours.closedMessage && <li className="pt-1 italic">{settings.hours.closedMessage}</li>}
+              </ul>
+            </div>
+          )}
         </div>
 
         <div
-          className="mt-12 flex flex-col items-center justify-between gap-4 border-t pt-8 text-sm md:flex-row"
-          style={{
-            borderColor: "color-mix(in srgb, var(--footer-border, #292524) 52%, transparent)",
-            color: "var(--footer-text-muted, #A8A29E)",
-          }}
+          className="flex flex-col justify-between gap-3 pt-6 text-xs leading-[1.5] md:flex-row md:items-center"
+          style={mutedStyle}
         >
-          <p className="max-w-full break-words text-center md:text-left">{settings.footer.copyrightText || FALLBACK_SETTINGS.footer.copyrightText}</p>
-          <div className="flex flex-col items-center gap-2 md:flex-row md:gap-6">
+          <p className="max-w-full break-words">{settings.footer.copyrightText || FALLBACK_SETTINGS.footer.copyrightText}</p>
+          <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-6">
             {(settings.footer.showMentionsLegales ?? true) && (
-              <TransitionLink href="/mentions-legales" className="footer-link transition">
+              <TransitionLink href="/mentions-legales" className="footer-link">
                 {settings.footer.mentionsLegalesText || "Mentions legales"}
               </TransitionLink>
             )}
@@ -231,7 +206,7 @@ export function Footer({ initialSettings }: FooterProps) {
                 href="https://varascundo.com/"
                 target="_blank"
                 rel="noopener"
-                className="footer-link underline underline-offset-2 transition"
+                className="footer-link underline underline-offset-2"
                 aria-label="Facundo Varas (ouvre un nouvel onglet)"
               >
                 Facundo Varas
@@ -241,11 +216,7 @@ export function Footer({ initialSettings }: FooterProps) {
         </div>
       </div>
 
-      {/* Decorative gradient overlay */}
-      <div
-        className="footer-glow"
-        aria-hidden="true"
-      />
+      <div className="footer-glow" aria-hidden="true" />
     </footer>
   );
 }

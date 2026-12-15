@@ -16,37 +16,42 @@ export function ParcoursSection({ content }: ParcoursSectionProps) {
   const title = hasRichText(content.title) ? content.title : "Mon parcours";
   const paragraphs = (content.paragraphs ?? []).filter((paragraph) => hasRichText(paragraph));
   const split = getSplitLayout(getBlockLayout(content), {
-    tabletColumns: "md:grid-cols-[1fr_2fr]",
-    desktopColumns: "lg:grid-cols-[1fr_2fr]",
+    tabletColumns: "md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]",
+    desktopColumns: "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]",
     defaultTablet: "two-columns",
     defaultDesktop: "two-columns",
     mediaFirstByDefault: true,
   });
 
   return (
-    <section className="px-5 py-12 sm:px-0 sm:py-16">
-      <ScrollReveal>
-        <div className={`grid min-w-0 gap-10 ${split.container}`}>
-          {imageUrl ? (
-            <div className={`relative aspect-[3/4] overflow-hidden rounded-2xl ${split.media}`}>
-              <Image src={imageUrl} alt="Parcours" fill className="object-cover" />
-            </div>
-          ) : null}
-
-          <div className={`min-w-0 space-y-6 ${split.text}`}>
-            {hasRichText(title) ? (
-              <h2 className="block-title break-words">
-                <RichText value={title} />
-              </h2>
+    <section className="band-base py-10 md:py-16">
+      <div className="site-container">
+        <ScrollReveal>
+          <div className={`grid min-w-0 items-center gap-10 md:gap-16 xl:gap-24 ${split.container}`}>
+            {imageUrl ? (
+              <div className={`relative h-[420px] overflow-hidden rounded-[var(--card-radius)] md:aspect-[23/27] md:h-auto ${split.media}`}>
+                <Image src={imageUrl} alt="Parcours" fill sizes="(max-width: 767px) 100vw, 42vw" className="object-cover" />
+              </div>
             ) : null}
-            {paragraphs.map((paragraph, index) => (
-              <p key={`${index}-${paragraph.slice(0, 24)}`} className="block-body break-words">
-                <RichText value={paragraph} />
-              </p>
-            ))}
+
+            <div className={`min-w-0 ${split.text}`}>
+              {hasRichText(title) ? (
+                <>
+                  <h2 className="block-title break-words">
+                    <RichText value={title} />
+                  </h2>
+                  <span className="gold-rule mt-5" aria-hidden="true" />
+                </>
+              ) : null}
+              {paragraphs.map((paragraph, index) => (
+                <p key={`${index}-${paragraph.slice(0, 24)}`} className="block-body mt-5 break-words">
+                  <RichText value={paragraph} />
+                </p>
+              ))}
+            </div>
           </div>
-        </div>
-      </ScrollReveal>
+        </ScrollReveal>
+      </div>
     </section>
   );
 }

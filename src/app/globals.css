@@ -13,31 +13,51 @@
   --aac-track: var(--card-border);
   --aac-radius: var(--card-radius);
 
-  /* Espacement des lettres : texte, titres et petits sur-titres. Les bannières gardent le leur. */
-  --tracking-text: -0.01em;
-  --tracking-title: -0.02em;
-  --tracking-eyebrow: 0.03em;
-  --tracking-banner: 0.01em;
+  /* Espacement des lettres : texte, titres, sur-titres en petites capitales. */
+  --tracking-text: 0;
+  --tracking-title: 0;
+  --tracking-eyebrow: 3px;
+  --tracking-banner: 0.5px;
 
-  --primary-start: #ffce67;
-  --primary-end: #f67e54;
-  --gradient-primary: linear-gradient(135deg, #ffce67 0%, #f67e54 100%);
+  /* Valeurs par défaut du thème « Hélène » ; le thème actif les remplace (lib/themes.ts). */
+  --primary-start: #d4af37;
+  --primary-end: #c49f2c;
+  --gradient-primary: linear-gradient(135deg, #d4af37 0%, #c49f2c 100%);
 
-  --text-primary: #1a1a1a;
-  --text-secondary: #525252;
-  --background: #fdf8f3;
+  --text-primary: #3b3633;
+  --text-secondary: #6e665f;
+  --background: #fdf8f1;
   --background-alt: #ffffff;
 
-  --card-bg: #ffffff;
-  --card-border: #e7e5e4;
-  --card-radius: 1rem;
+  --card-bg: #f4ede2;
+  --card-border: #dcd2c3;
+  --card-radius: 4px;
 
-  --btn-bg: linear-gradient(135deg, #ffce67, #f67e54);
-  --btn-text: #ffffff;
+  --btn-bg: #d4af37;
+  --btn-text: #2a1d18;
   --btn-border: transparent;
-  --btn-radius: 9999px;
+  --btn-radius: 24px;
 
-  --font-heading: "DM Serif Display", serif;
+  --accent-text: #8f6f17;
+  --band: #e9dfd0;
+  --band-strong: #5e6650;
+  --on-band-strong: #fdf8f1;
+  --band-strong-muted: #d8dccb;
+
+  --font-heading: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-body: var(--font-mulish), "Mulish", "Helvetica Neue", Arial, sans-serif;
+  --font-caps: var(--font-jost), "Jost", "Helvetica Neue", Arial, sans-serif;
+  --heading-weight: 300;
+  --body-weight: 300;
+
+  /* Texte clair posé sur une photo assombrie (hero, cartes de soin). */
+  --on-photo: #f3ecdf;
+  --on-photo-muted: #e9dfd0;
+  --photo-shade: 28, 19, 16;
+
+  /* Marge latérale commune des sections : 24px mobile, 56px tablette, 120px ordinateur. */
+  --gutter: 24px;
+  --nav-h: 64px;
 
   --color-primary-start: var(--primary-start);
   --color-primary-end: var(--primary-end);
@@ -80,12 +100,25 @@
   --bo-line: #e7dfd2;
   --bo-accent: #f59e0b;
 
-  /* Footer theming - defaults to Ayurveda theme */
-  --footer-bg: #1C1917;
-  --footer-text: #FFFFFF;
-  --footer-text-muted: #A8A29E;
-  --footer-border: #292524;
-  --footer-link-hover: #FFCE67;
+  /* Footer : valeurs par défaut du thème « Hélène » */
+  --footer-bg: #f6efe4;
+  --footer-text: #3b3633;
+  --footer-text-muted: #6e665f;
+  --footer-border: #dcd2c3;
+  --footer-link-hover: #8f6f17;
+}
+
+@media (min-width: 761px) {
+  :root {
+    --gutter: 56px;
+    --nav-h: 96px;
+  }
+}
+
+@media (min-width: 1281px) {
+  :root {
+    --gutter: 120px;
+  }
 }
 
 * {
@@ -106,7 +139,6 @@ body {
   color: var(--color-text-primary);
   background-color: transparent;
   font-family: var(--font-sans), system-ui, sans-serif;
-  letter-spacing: var(--tracking-text);
   line-height: 1.7;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
@@ -126,85 +158,326 @@ textarea:focus-visible {
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-primary-start) 40%, transparent);
 }
 
-.heading-hero {
-  font-family: var(--font-heading), var(--font-serif), serif;
-  font-size: clamp(2.5rem, 5vw, 4.5rem);
-  font-weight: 400;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+.site-root :is(a, button, input, textarea):focus-visible {
+  outline: 2px solid var(--primary-start);
+  outline-offset: 3px;
+  box-shadow: none;
 }
 
-/* Bannières (Hero) : espacement d'origine, non resserré. */
+/* Site public : police, graisse et interligne du thème. Le backoffice garde Inter. */
+.site-root {
+  font-family: var(--font-body);
+  font-weight: var(--body-weight);
+  font-size: 16px;
+  line-height: 1.8;
+  letter-spacing: var(--tracking-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Largeur et marges communes des sections publiques. */
+.site-container {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Titre de bannière de page : capitales espacées. */
+.heading-hero {
+  font-family: var(--font-heading);
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  font-weight: var(--heading-weight);
+  line-height: 1.2;
+  letter-spacing: clamp(3px, 0.45vw, 6px);
+  text-transform: uppercase;
+}
+
+/* Titre de la bannière d'accueil : très grand, sans capitales. */
+.heading-hero-home {
+  font-family: var(--font-heading);
+  font-size: clamp(3.25rem, 6.4vw, 5.5rem);
+  font-weight: var(--heading-weight);
+  line-height: 1.15;
+  letter-spacing: var(--tracking-banner);
+}
+
+/* Sous-titre de bannière en petites capitales. */
+.hero-caps {
+  font-family: var(--font-caps);
+  font-size: clamp(0.6875rem, 1vw, 0.8125rem);
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 3.4px;
+  text-transform: uppercase;
+  color: var(--on-photo-muted);
+}
+
 .banner-text {
   letter-spacing: var(--tracking-banner);
 }
 
 .heading-section {
-  font-family: var(--font-heading), var(--font-serif), serif;
-  font-size: clamp(2rem, 4vw, 3.5rem);
-  font-weight: 400;
+  font-family: var(--font-heading);
+  font-size: clamp(2.375rem, 3.4vw, 2.875rem);
+  font-weight: var(--heading-weight);
   line-height: 1.2;
   letter-spacing: var(--tracking-title);
   color: var(--text-primary);
 }
 
-/* Échelle typographique commune aux blocs publics. Les Hero conservent
-   volontairement leurs propres styles via .heading-hero. */
+/* Échelle typographique commune aux blocs publics. */
 .block-eyebrow {
-  /* Accent seul trop clair sur fond clair (WCAG AA) : mélangé au texte principal. */
-  color: color-mix(in srgb, var(--primary-start) 45%, var(--text-primary));
+  font-family: var(--font-caps);
+  color: var(--accent-text);
   font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.4;
+  font-weight: 500;
+  line-height: 1.2;
   letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
 }
 
 .block-title {
-  font-family: var(--font-heading), var(--font-serif), serif;
-  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-family: var(--font-heading);
+  font-size: clamp(2.375rem, 3.4vw, 2.875rem);
+  font-weight: var(--heading-weight);
+  line-height: 1.2;
+  letter-spacing: var(--tracking-title);
+  color: var(--text-primary);
+}
+
+.block-lead {
+  font-family: var(--font-heading);
+  font-size: clamp(1.375rem, 2vw, 1.6875rem);
+  font-weight: var(--heading-weight);
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.block-body,
+.body-text {
+  font-family: var(--font-body);
+  font-size: clamp(0.9375rem, 1.2vw, 1rem);
+  font-weight: var(--body-weight);
+  line-height: 1.75;
+  letter-spacing: var(--tracking-text);
+  color: var(--text-secondary);
+}
+
+.block-card-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 2.2vw, 1.875rem);
   font-weight: 400;
   line-height: 1.2;
   letter-spacing: var(--tracking-title);
   color: var(--text-primary);
 }
 
-.block-body,
-.body-text {
-  font-family: var(--font-sans), sans-serif;
-  font-size: clamp(0.9375rem, 1.5vw, 1.0625rem);
-  font-weight: 400;
-  line-height: 1.65;
+.block-quote {
+  font-family: var(--font-heading);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-style: italic;
+  font-weight: var(--heading-weight);
+  line-height: 1.4;
   letter-spacing: var(--tracking-text);
-  color: var(--text-secondary);
-}
-
-.block-card-title {
-  font-family: var(--font-heading), var(--font-serif), serif;
-  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
-  font-weight: 400;
-  line-height: 1.25;
-  letter-spacing: var(--tracking-title);
   color: var(--text-primary);
 }
 
-.block-quote {
-  font-family: var(--font-heading), var(--font-serif), serif;
-  font-size: clamp(1.125rem, 2.4vw, 1.5rem);
-  font-weight: 400;
-  line-height: 1.5;
-  letter-spacing: var(--tracking-text);
-  color: var(--text-secondary);
+/* Petites capitales : menu, libellés, prix. */
+.block-caps {
+  font-family: var(--font-caps);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 2px;
+  text-transform: uppercase;
 }
 
+/* Sur bande forte (vert sauge par défaut) ou sur photo. */
 .block-title--on-accent,
 .block-card-title--on-accent {
-  color: var(--color-text-on-gradient);
+  color: var(--on-band-strong);
 }
 
 .block-body--on-accent,
 .block-quote--on-accent {
-  color: color-mix(in srgb, var(--color-text-on-gradient) 88%, transparent);
+  color: var(--band-strong-muted);
+}
+
+.block-eyebrow--on-accent {
+  color: var(--primary-start);
+}
+
+/* Filet doré sous les titres. */
+.gold-rule {
+  display: block;
+  width: 40px;
+  height: 1px;
+  background: var(--primary-start);
+}
+
+/* Bandes de section. */
+.band-base { background: var(--background); }
+.band-soft { background: var(--band); }
+.band-card { background: var(--card-bg); }
+.band-surface { background: var(--background-alt); }
+.band-strong {
+  background: var(--band-strong);
+  color: var(--on-band-strong);
+}
+
+/* Boutons du site public. */
+.site-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 34px;
+  border: 1px solid transparent;
+  border-radius: var(--btn-radius);
+  font-family: var(--font-caps);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 2px;
+  text-align: center;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.site-btn--sm {
+  min-height: 44px;
+  padding: 0 30px;
+}
+
+.site-btn--gold {
+  background: var(--btn-bg);
+  border-color: var(--btn-border);
+  color: var(--btn-text);
+}
+
+.site-btn--gold:hover {
+  filter: brightness(0.93);
+}
+
+.site-btn--gold-line {
+  border-color: var(--primary-start);
+  color: var(--accent-text);
+}
+
+.site-btn--gold-line:hover {
+  background: var(--btn-bg);
+  color: var(--btn-text);
+}
+
+.site-btn--sage-line {
+  border-color: var(--band-strong);
+  color: var(--text-primary);
+}
+
+.site-btn--sage-line:hover {
+  background: var(--band-strong);
+  color: var(--on-band-strong);
+}
+
+.site-btn--light-line {
+  border-color: color-mix(in srgb, var(--on-photo) 70%, transparent);
+  color: var(--on-photo);
+}
+
+.site-btn--light-line:hover {
+  background: color-mix(in srgb, var(--on-photo) 12%, transparent);
+}
+
+/* Lien de menu en petites capitales, souligné d'or au survol et sur la page courante. */
+.site-menu-link {
+  position: relative;
+  padding: 10px 0;
+  font-family: var(--font-caps);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  transition: color 0.2s;
+}
+
+.site-menu-link::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--primary-start);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s;
+}
+
+.site-menu-link:hover,
+.site-menu-link[aria-current="page"] {
+  color: var(--text-primary);
+}
+
+.site-menu-link:hover::after,
+.site-menu-link[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+/* Bouton rond à icône (mode sombre). */
+.site-icon-btn {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--card-border);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--accent-text);
+  cursor: pointer;
+}
+
+.site-icon-btn:hover {
+  border-color: var(--primary-start);
+}
+
+/* Photo encadrée d'un filet doré décalé. */
+.portrait-frame {
+  position: relative;
+}
+
+.portrait-frame::before {
+  content: "";
+  position: absolute;
+  inset: 14px -14px -14px 14px;
+  border: 1px solid color-mix(in srgb, var(--primary-start) 80%, transparent);
+}
+
+@media (min-width: 761px) {
+  .portrait-frame::before {
+    inset: 24px -24px -24px 24px;
+  }
+}
+
+/* Liste à puces rondes couleur sauge. */
+.dot-list > li {
+  position: relative;
+  padding-left: 24px;
+}
+
+.dot-list > li::before {
+  content: "";
+  position: absolute;
+  top: 0.65em;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--band-strong);
 }
 
 .text-display {
@@ -371,7 +644,7 @@ body.is-transitioning .page-content {
 
   .button-lift:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 30px rgba(246, 126, 84, 0.25);
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--primary-end) 25%, transparent);
   }
 
   .safe-top {
@@ -484,14 +757,9 @@ body.is-transitioning .page-content {
 
 /* Footer theming */
 .site-footer {
-  color: var(--footer-text, #ffffff);
-  background:
-    linear-gradient(145deg, color-mix(in srgb, var(--footer-bg, #1c1917) 94%, transparent) 0%, color-mix(in srgb, var(--footer-surface, #1c1917) 92%, transparent) 58%, color-mix(in srgb, var(--footer-accent, #ffce67) 16%, var(--footer-bg, #1c1917) 84%) 100%);
-  border: 1px solid color-mix(in srgb, var(--footer-border, #292524) 52%, transparent);
-  border-radius: var(--footer-radius, 1.5rem);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--footer-text, #ffffff) 8%, transparent),
-    0 -12px 42px -18px color-mix(in srgb, var(--footer-glow, #ffce67) 30%, transparent);
+  color: var(--footer-text, #3b3633);
+  background: var(--footer-bg, #f6efe4);
+  border-top: 1px solid var(--footer-border, #dcd2c3);
 }
 
 .footer-pattern {
@@ -507,6 +775,13 @@ body.is-transitioning .page-content {
   inset: 0;
   background: radial-gradient(ellipse 82% 48% at 92% 100%, color-mix(in srgb, var(--footer-glow, #ffce67) 70%, transparent), transparent 68%);
   opacity: 0.2;
+}
+
+/* Thème « Hélène » : bandeau plat, sans motif, halo ni filet dégradé. */
+.footer-theme-helene .footer-pattern,
+.footer-theme-helene .footer-glow,
+.site-footer.footer-theme-helene::before {
+  display: none;
 }
 
 .footer-theme-ayurveda .footer-pattern {
@@ -636,6 +911,20 @@ body.is-transitioning .page-content {
 
 .site-footer:not(.footer-style-dark) :is(h3, h4) {
   filter: none;
+}
+
+.site-footer.footer-theme-helene.footer-style-light {
+  background: var(--footer-bg);
+  border-color: var(--footer-border);
+  box-shadow: none;
+}
+
+.site-footer.footer-theme-helene.footer-style-dark {
+  --footer-text: var(--on-band-strong);
+  --footer-text-muted: var(--band-strong-muted);
+  --footer-border: color-mix(in srgb, var(--on-band-strong) 25%, transparent);
+  --footer-link-hover: var(--primary-start);
+  background: var(--band-strong);
 }
 
 .footer-link {
@@ -1809,3 +2098,4 @@ body.is-transitioning .page-content {
     display: none;
   }
 }
+

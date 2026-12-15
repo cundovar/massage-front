@@ -16,48 +16,55 @@ export function FormationsSection({ content }: FormationsSectionProps) {
   const items = (content.items ?? []).filter((item) => hasRichText(item.title) || item.year?.trim());
 
   return (
-    <section className="px-5 py-12 sm:px-0 sm:py-16">
-      <ScrollReveal>
-        <div className="min-w-0 space-y-8">
-          {hasRichText(title) ? (
-            <h2 className="block-title break-words">
-              <RichText value={title} />
-            </h2>
-          ) : null}
+    <section className="band-card py-14 md:py-24">
+      <div className="site-container">
+        <ScrollReveal>
+          <div className="min-w-0 text-center">
+            {hasRichText(title) ? (
+              <h2 className="block-title break-words">
+                <RichText value={title} />
+              </h2>
+            ) : null}
 
-          {images.length > 0 ? (
-            <div className="flex flex-wrap gap-4">
-              {images.map((img, index) => {
-                const url = getImageUrl(img);
-                if (!url) {
-                  return null;
-                }
+            {images.length > 0 ? (
+              <div className="mt-8 flex flex-wrap justify-center gap-6">
+                {images.map((img, index) => {
+                  const url = getImageUrl(img);
+                  if (!url) {
+                    return null;
+                  }
 
-                return (
-                  <div key={`${img}-${index}`} className="relative h-20 w-20">
-                    <Image src={url} alt={`Certification ${index + 1}`} fill className="object-contain" />
-                  </div>
-                );
-              })}
-            </div>
-          ) : null}
+                  return (
+                    <div key={`${img}-${index}`} className="relative h-20 w-20">
+                      <Image src={url} alt={`Certification ${index + 1}`} fill sizes="80px" className="object-contain" />
+                    </div>
+                  );
+                })}
+              </div>
+            ) : null}
 
-          {items.length > 0 ? (
-            <ul className="space-y-3">
-              {items.map((item, index) => (
-                <li key={`${item.year}-${index}`} className="flex min-w-0 items-baseline gap-4">
-                  {item.year?.trim() ? (
-                    <span className="text-sm font-semibold text-[var(--primary-start)]">{item.year}</span>
-                  ) : null}
-                  <span className="block-body min-w-0 break-words">
-                    <RichText value={item.title} />
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-      </ScrollReveal>
+            {items.length > 0 ? (
+              <ul className="mt-10 grid gap-y-10 md:mt-12 md:grid-cols-2 md:gap-y-12 lg:grid-cols-4">
+                {items.map((item, index) => (
+                  <li key={`${item.year}-${index}`} className="min-w-0">
+                    <p className="min-h-[2.1rem] font-[family-name:var(--font-heading)] text-[1.75rem] font-normal leading-[1.2] text-[var(--accent-text)]">
+                      {item.year?.trim() ? item.year : null}
+                    </p>
+                    {/* Pastille dorée posée sur un filet qui relie les colonnes. */}
+                    <div className="relative mt-4 flex justify-center" aria-hidden="true">
+                      <span className="absolute inset-x-0 top-1/2 hidden h-px bg-[var(--card-border)] md:block" />
+                      <span className="relative h-3.5 w-3.5 rounded-full bg-[var(--primary-start)]" />
+                    </div>
+                    <p className="mx-auto mt-5 max-w-[270px] break-words px-3 font-normal leading-[1.4] text-[var(--text-primary)]">
+                      <RichText value={item.title} />
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        </ScrollReveal>
+      </div>
     </section>
   );
 }

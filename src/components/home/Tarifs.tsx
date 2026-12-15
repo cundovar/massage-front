@@ -31,40 +31,41 @@ export function Tarifs({ content, bookingUrl = "/reservation" }: TarifsProps) {
   const gridWidth = widestColumns === 1 ? "max-w-xl" : widestColumns === 2 ? "max-w-3xl" : "max-w-6xl";
 
   return (
-    <section id="tarifs" className="mt-20 px-5 sm:px-0" data-animate="section">
-      <ScrollReveal>
-        <div className="js-tarifs-header mx-auto max-w-3xl text-center">
-          <div className="mx-auto h-px w-24 bg-[var(--primary-start)]" />
-          {hasRichText(content.title) ? (
-            <h2 data-animate="title" className="block-title mt-6">
-              <RichText value={content.title} />
-            </h2>
-          ) : null}
-          {hasRichText(content.subtitle) ? (
-            <p data-animate="text" className="block-body mt-5">
-              <RichText value={content.subtitle} />
-            </p>
-          ) : null}
-        </div>
-      </ScrollReveal>
+    <section id="tarifs" className="band-base py-16 text-center md:py-[90px]" data-animate="section">
+      <div className="site-container">
+        <ScrollReveal>
+          <div className="js-tarifs-header mx-auto max-w-3xl">
+            {hasRichText(content.title) ? (
+              <h2 data-animate="title" className="block-title">
+                <RichText value={content.title} />
+              </h2>
+            ) : null}
+            {hasRichText(content.subtitle) ? (
+              <p data-animate="text" className="block-body mt-10 italic md:mt-16">
+                <RichText value={content.subtitle} />
+              </p>
+            ) : null}
+            <span className="gold-rule mx-auto mt-3.5" aria-hidden="true" />
+          </div>
+        </ScrollReveal>
 
-      <div className={`js-offers-grid mx-auto mt-12 grid gap-8 ${gridWidth} ${grid.className}`}>
-        {offers.map((offer, index) => (
-          <ScrollReveal key={`${index}-${offer.title.slice(0, 24)}`} className="h-full">
-            <div className="js-offer-card h-full">
-              <ServiceCard
-                category={content.title}
-                title={offer.title}
-                description={offer.description}
-                prices={(offer.prices ?? []).filter((price) => price.trim() !== "").map(parsePrice)}
-                bookingUrl={resolvedBookingUrl}
-                bookingLinkNewTab={bookingLinkNewTab}
-                showBookingButton={showBookingButton}
-                className="h-full"
-              />
-            </div>
-          </ScrollReveal>
-        ))}
+        <div className={`js-offers-grid mx-auto mt-8 grid gap-x-12 gap-y-10 ${gridWidth} ${grid.className}`}>
+          {offers.map((offer, index) => (
+            <ScrollReveal key={`${index}-${offer.title.slice(0, 24)}`} className="h-full">
+              <div className="js-offer-card h-full">
+                <ServiceCard
+                  title={offer.title}
+                  description={offer.description}
+                  prices={(offer.prices ?? []).filter((price) => price.trim() !== "").map(parsePrice)}
+                  bookingUrl={resolvedBookingUrl}
+                  bookingLinkNewTab={bookingLinkNewTab}
+                  showBookingButton={showBookingButton}
+                  className="h-full"
+                />
+              </div>
+            </ScrollReveal>
+          ))}
+        </div>
       </div>
     </section>
   );

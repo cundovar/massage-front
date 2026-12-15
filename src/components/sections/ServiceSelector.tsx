@@ -32,48 +32,51 @@ export function ServiceSelector({ content }: ServiceSelectorProps) {
   }, [offers]);
 
   return (
-    <section className="py-20" id="soins">
-      <div className="mx-auto max-w-6xl px-6">
-        <div className="mb-10">
+    <section className="band-base py-14 md:py-24" id="soins">
+      <div className="site-container">
+        <div className="mb-10 md:mb-14">
           {hasRichText(content.title) ? (
             <h2 className="block-title">
               <RichText value={content.title} />
             </h2>
           ) : null}
+          <span className="gold-rule mt-4" aria-hidden="true" />
           {hasRichText(content.subtitle) ? (
-            <p className="block-body mt-4">
+            <p className="block-body mt-4 max-w-[640px]">
               <RichText value={content.subtitle} />
             </p>
           ) : null}
         </div>
 
-        <div className="grid gap-6 md:gap-10 md:grid-cols-[240px_1fr] lg:grid-cols-[260px_1fr]">
-          <aside className="w-full flex-shrink-0 border-b border-[var(--card-border)] pb-4 md:w-60 md:border-b-0 md:border-r md:pb-0 md:pr-4 lg:w-64">
-            <div className="space-y-2 overflow-x-auto whitespace-nowrap md:overflow-visible md:whitespace-normal scrollbar-hide">
-            {offers.map((offer, index) => {
-              const isActive = index === activeIndex;
-              return (
-                <button
-                  key={`${index}-${offer.title.slice(0, 24)}`}
-                  type="button"
-                  onClick={() => setActiveIndex(index)}
-                  className={`inline-flex w-auto min-w-[44px] md:w-full rounded-full border px-4 py-2 text-left text-sm transition ${
-                    isActive
-                      ? "border-[var(--primary-start)] bg-[color-mix(in_srgb,var(--primary-start)_10%,transparent)] text-[var(--text-primary)]"
-                      : "border-[var(--card-border)] text-[var(--text-secondary)] hover:border-[var(--primary-start)]"
-                  }`}
-                >
-                  <RichText value={offer.title} />
-                </button>
-              );
-            })}
+        <div className="grid gap-6 md:grid-cols-[240px_1fr] md:gap-10 lg:grid-cols-[260px_1fr]">
+          <aside className="w-full flex-shrink-0 border-b border-[var(--card-border)] pb-4 md:w-60 md:border-b-0 md:border-r md:pb-0 md:pr-6 lg:w-64">
+            <div className="scrollbar-hide flex gap-2 overflow-x-auto whitespace-nowrap p-1 md:flex-col md:overflow-visible md:whitespace-normal md:p-0">
+              {offers.map((offer, index) => {
+                const isActive = index === activeIndex;
+                return (
+                  <button
+                    key={`${index}-${offer.title.slice(0, 24)}`}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => setActiveIndex(index)}
+                    className={`block-caps inline-flex min-h-[44px] w-auto flex-none items-center rounded-full border px-5 py-2 text-left md:w-full ${
+                      isActive
+                        ? "border-[var(--primary-start)] text-[var(--accent-text)]"
+                        : "border-[var(--card-border)] text-[var(--text-secondary)] hover:border-[var(--primary-start)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    <RichText value={offer.title} />
+                  </button>
+                );
+              })}
             </div>
           </aside>
 
-          <div className="rounded-2xl border border-[var(--card-border)] bg-[var(--card-bg)] p-8 shadow-sm">
+          <div className="band-card rounded-[var(--card-radius)] p-7 md:p-10">
             <h3 className="block-card-title">
               <RichText value={activeOffer?.title} />
             </h3>
+            <span className="gold-rule mt-4" aria-hidden="true" />
             {hasRichText(activeOffer?.description) ? (
               <p className="block-body mt-4">
                 <RichText value={activeOffer?.description} />
@@ -81,7 +84,10 @@ export function ServiceSelector({ content }: ServiceSelectorProps) {
             ) : null}
             <div className="mt-6 space-y-2">
               {(activeOffer?.prices ?? []).filter((price) => price.trim() !== "").map((price, index) => (
-                <p key={`${index}-${price}`} className="block-body text-[var(--text-primary)]">
+                <p
+                  key={`${index}-${price}`}
+                  className="font-[family-name:var(--font-caps)] text-[0.9375rem] leading-[1.4] text-[var(--accent-text)]"
+                >
                   {price}
                 </p>
               ))}

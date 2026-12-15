@@ -185,11 +185,31 @@ function registerDynamicTypes(editor: Editor) {
   }
 }
 
+// Règle présente uniquement depuis le design « fichier-mix » : son absence signale un projet stylé pour l'ancien design.
+const CURRENT_DESIGN_SELECTOR = ".hm-wrap";
+
+/**
+ * Drops the section styles saved for the previous design, so that they are added again with the current one.
+ * Imported sections share their class names across designs: keeping the old rules would mix both looks.
+ */
+function resetOutdatedSectionStyles(editor: Editor) {
+  if (editor.Css.getRule(CURRENT_DESIGN_SELECTOR)) {
+    return;
+  }
+
+  const sectionSelectors = new Set([SECTION_RULES, ...Object.values(SECTION_MEDIA_RULES)].flatMap((rules) => Object.keys(rules)));
+  editor.Css.getRules()
+    .filter((rule) => sectionSelectors.has(rule.selectorsToString()))
+    .forEach((rule) => editor.Css.remove(rule));
+}
+
 /**
  * Adds the block styles missing from the project, without touching those the editor changed.
  * They go through setRule because the GrapesJS CSS parser drops shorthands containing var().
  */
 export function ensureBlockStyles(editor: Editor) {
+  resetOutdatedSectionStyles(editor);
+
   for (const [selector, style] of Object.entries({ ...BLOCK_RULES, ...SECTION_RULES })) {
     if (!editor.Css.getRule(selector)) {
       editor.Css.setRule(selector, style);

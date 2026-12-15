@@ -15,68 +15,56 @@ export function Presentation({ content }: PresentationProps) {
   const title = content.title ?? "Presentation";
   const paragraphs = (content.paragraphs ?? []).filter((paragraph) => hasRichText(paragraph));
   const split = getSplitLayout(getBlockLayout(content), {
-    tabletColumns: "md:grid-cols-[3fr_2fr] md:items-center",
-    desktopColumns: "lg:grid-cols-[3fr_2fr] lg:items-center xl:grid-cols-[minmax(0,1fr)_28rem]",
+    tabletColumns: "md:grid-cols-[3fr_2fr]",
+    desktopColumns: "lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)]",
     defaultTablet: "two-columns",
     defaultDesktop: "two-columns",
     mediaFirstByDefault: false,
   });
 
   return (
-    <section id="bienvenue" className={`mt-16 grid gap-10 px-5 sm:px-0 lg:gap-16 ${split.container}`}>
-      <ScrollReveal className={`min-w-0 ${split.text}`}>
-        <div className="js-section-left space-y-6">
-          <div className="h-px w-16 bg-[var(--primary-start)]" />
-          {hasRichText(title) ? (
-            <h2 className="block-title">
-              <RichText value={title} />
-            </h2>
-          ) : null}
-          {paragraphs.map((paragraph, index) => (
-            <p key={`${index}-${paragraph.slice(0, 24)}`} className="block-body">
-              <RichText value={paragraph} />
-            </p>
-          ))}
-          {hasRichText(content.quote) ? (
-            <blockquote
-              className="block-quote rounded-r-xl px-5 py-4 italic"
-              style={{
-                borderLeft: "2px solid color-mix(in srgb, var(--primary-start) 40%, transparent)",
-                background: "color-mix(in srgb, var(--primary-start) 10%, transparent)",
-              }}
-            >
-              <RichText value={content.quote} />
-            </blockquote>
-          ) : null}
-        </div>
-      </ScrollReveal>
+    <section id="bienvenue" className="band-base py-14 md:py-[110px]">
+      <div className={`site-container grid items-start gap-16 lg:gap-[100px] ${split.container}`}>
+        <ScrollReveal className={`min-w-0 ${split.text}`}>
+          <div className="js-section-left md:pt-7">
+            {hasRichText(title) ? (
+              <h2 className="block-title">
+                <RichText value={title} />
+              </h2>
+            ) : null}
+            <div className="mt-6 space-y-[18px]">
+              {paragraphs.map((paragraph, index) => (
+                <p key={`${index}-${paragraph.slice(0, 24)}`} className={index === 0 ? "block-lead" : "block-body"}>
+                  <RichText value={paragraph} />
+                </p>
+              ))}
+            </div>
+            {hasRichText(content.quote) ? (
+              <blockquote className="block-quote band-card mt-8 border-l-2 border-[var(--primary-start)] px-[22px] py-[22px] md:px-8 md:py-7">
+                <RichText value={content.quote} />
+              </blockquote>
+            ) : null}
+          </div>
+        </ScrollReveal>
 
-      <ScrollReveal className={`min-w-0 ${split.media}`}>
-        <div className="js-section-right glass-panel group relative mx-auto aspect-[4/3] w-full max-w-md overflow-hidden rounded-2xl md:aspect-[3/4]">
-          {imageUrl ? (
-            <Image
-              src={imageUrl}
-              alt="Presentation"
-              fill
-              className="object-cover transition-transform duration-700 group-hover:scale-105"
-              sizes="(max-width: 768px) 100vw, 448px"
-            />
-          ) : (
-            <div
-              className="absolute inset-0 transition-transform duration-700 group-hover:scale-105"
-              style={{
-                background: "linear-gradient(160deg, var(--primary-start), var(--primary-end))",
-              }}
-            />
-          )}
-          <div
-            className="absolute inset-0 mix-blend-multiply"
-            style={{
-              background: "linear-gradient(to top, color-mix(in srgb, var(--primary-end) 30%, transparent), transparent)",
-            }}
-          />
-        </div>
-      </ScrollReveal>
+        <ScrollReveal className={`min-w-0 ${split.media}`}>
+          <div className="js-section-right portrait-frame mx-auto aspect-[4/5] w-[calc(100%-14px)] max-w-[480px] md:w-full">
+            <div className="relative h-full w-full overflow-hidden rounded-[2px]">
+              {imageUrl ? (
+                <Image
+                  src={imageUrl}
+                  alt="Presentation"
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 768px) 100vw, 480px"
+                />
+              ) : (
+                <div className="band-soft absolute inset-0" />
+              )}
+            </div>
+          </div>
+        </ScrollReveal>
+      </div>
     </section>
   );
 }

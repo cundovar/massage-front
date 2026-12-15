@@ -34,7 +34,7 @@ export function Approche({ content }: ApprocheProps) {
     .filter((src): src is string => Boolean(src));
   const split = getSplitLayout(getBlockLayout(content), {
     tabletColumns: "md:grid-cols-2",
-    desktopColumns: "lg:grid-cols-2",
+    desktopColumns: "lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)]",
     defaultTablet: "stacked",
     defaultDesktop: "two-columns",
     mediaFirstByDefault: true,
@@ -118,122 +118,82 @@ export function Approche({ content }: ApprocheProps) {
   }, []);
 
   return (
-    <section ref={sectionRef} id="parcours" className={`mb-10 mt-20 grid gap-10 px-5 sm:px-0 ${split.container}`}>
-      <div className={`${singleImageVisibility} ${split.media}`}>
-        {imageUrls.length > 0 ? (
-          <div className="glass-panel group relative aspect-[4/3] overflow-hidden rounded-2xl">
-            <Image
-              src={imageUrls[0]}
-              alt="Approche"
-              fill
-              className="object-cover transition-transform duration-700 group-hover:scale-105"
-              sizes="100vw"
-            />
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  "linear-gradient(to top, color-mix(in srgb, var(--text-primary) 20%, transparent), transparent)",
-              }}
-            />
-          </div>
-        ) : (
-          <div className="aspect-[4/3] rounded-2xl" style={{ background: "var(--background-alt)" }} />
-        )}
-      </div>
-
-      <div ref={leftRef} className={`${collageVisibility} ${split.media}`}>
-        {imageUrls.length > 0 ? (
-          imageUrls.length === 1 ? (
-            <div className="glass-panel group relative h-[500px] overflow-hidden rounded-2xl" data-approche-card>
-              <Image
-                src={imageUrls[0]}
-                alt="Approche"
-                fill
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
-                sizes="(max-width: 1024px) 100vw, 45vw"
-              />
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    "linear-gradient(to top, color-mix(in srgb, var(--text-primary) 20%, transparent), transparent)",
-                }}
-              />
+    <section ref={sectionRef} id="parcours" className="band-base overflow-hidden py-14 md:py-24">
+      <div className={`site-container grid items-start gap-12 md:gap-[72px] xl:gap-[100px] ${split.container}`}>
+        {/* Bloc empilé : une seule photo encadrée du filet doré */}
+        <div className={`${singleImageVisibility} ${split.media}`}>
+          {imageUrls.length > 0 ? (
+            <div className="portrait-frame mb-[14px] mr-[14px] h-[420px] md:mb-6 md:mr-6">
+              <div className="relative h-full w-full overflow-hidden rounded-[2px]">
+                <Image src={imageUrls[0]} alt="Approche" fill className="object-cover" sizes="100vw" />
+              </div>
             </div>
           ) : (
-            <div className="grid h-[500px] grid-cols-2 grid-rows-2 gap-3">
-              {imageUrls.slice(0, 4).map((url, index) => (
-                <div key={`approche-img-${index}`} className="glass-panel group relative overflow-hidden rounded-2xl" data-approche-card>
+            <div className="band-card h-[420px] rounded-[var(--card-radius)]" />
+          )}
+        </div>
+
+        {/* Bloc sur 2 colonnes : photo encadrée, ou mosaïque s'il y a plusieurs photos */}
+        <div ref={leftRef} className={`${collageVisibility} ${split.media}`}>
+          {imageUrls.length > 0 ? (
+            imageUrls.length === 1 ? (
+              <div className="portrait-frame mb-6 mr-6 h-[500px] xl:h-[600px]" data-approche-card>
+                <div className="relative h-full w-full overflow-hidden rounded-[2px]">
                   <Image
-                    src={url}
-                    alt={`Approche ${index + 1}`}
+                    src={imageUrls[0]}
+                    alt="Approche"
                     fill
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="object-cover"
                     sizes="(max-width: 1024px) 100vw, 45vw"
                   />
-                  <div
-                    className="absolute inset-0"
-                    style={{
-                      background:
-                        "linear-gradient(to top, color-mix(in srgb, var(--text-primary) 20%, transparent), transparent)",
-                    }}
-                  />
                 </div>
-              ))}
+              </div>
+            ) : (
+              <div className="grid h-[500px] grid-cols-2 grid-rows-2 gap-3 xl:h-[600px]">
+                {imageUrls.slice(0, 4).map((url, index) => (
+                  <div
+                    key={`approche-img-${index}`}
+                    className="relative overflow-hidden rounded-[var(--card-radius)]"
+                    data-approche-card
+                  >
+                    <Image
+                      src={url}
+                      alt={`Approche ${index + 1}`}
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 1024px) 50vw, 25vw"
+                    />
+                  </div>
+                ))}
+              </div>
+            )
+          ) : (
+            <div className="grid h-[500px] grid-cols-6 grid-rows-4 gap-1">
+              <div className="band-soft rounded-[var(--card-radius)] [grid-area:1/1/4/5]" data-approche-card />
+              <div className="band-card rounded-[var(--card-radius)] [grid-area:1/5/3/7]" data-approche-card />
+              <div className="band-soft rounded-[var(--card-radius)] [grid-area:3/5/5/7]" data-approche-card />
+              <div className="band-card rounded-[var(--card-radius)] [grid-area:4/1/5/5]" data-approche-card />
             </div>
-          )
-        ) : (
-          <div className="grid h-[500px] grid-cols-6 grid-rows-4 gap-1">
-            <div
-              className="rounded-lg shadow-xl [grid-area:1/1/4/5]"
-              style={{ background: "color-mix(in srgb, var(--primary-start) 70%, var(--card-bg))" }}
-              data-approche-card
-            />
-            <div
-              className="rounded-lg shadow-xl [grid-area:1/5/3/7]"
-              style={{ background: "color-mix(in srgb, var(--primary-start) 60%, var(--card-bg))" }}
-              data-approche-card
-            />
-            <div
-              className="rounded-lg shadow-xl [grid-area:3/5/5/7]"
-              style={{ background: "color-mix(in srgb, var(--primary-end) 60%, var(--card-bg))" }}
-              data-approche-card
-            />
-            <div
-              className="rounded-lg shadow-xl [grid-area:4/1/5/5]"
-              style={{ background: "color-mix(in srgb, var(--primary-end) 70%, var(--card-bg))" }}
-              data-approche-card
-            />
-          </div>
-        )}
-      </div>
+          )}
+        </div>
 
-      <div ref={rightRef} className={split.text}>
-        <div className="space-y-6">
-          <div className="h-px w-16 bg-[var(--primary-start)]" data-anim-child />
-          <h2 className="block-title" data-anim-child>
+        <div ref={rightRef} className={`min-w-0 ${split.text}`}>
+          <span className="gold-rule" data-anim-child aria-hidden="true" />
+          <h2 className="block-title mt-5" data-anim-child>
             <RichText value={title} />
           </h2>
           {hasRichText(bulletsTitle) || bullets.length > 0 ? (
-            <div
-              className="rounded-r-xl px-5 py-4 text-[var(--text-secondary)]"
-              style={{
-                borderLeft: "2px solid color-mix(in srgb, var(--primary-start) 40%, transparent)",
-                background: "color-mix(in srgb, var(--primary-start) 10%, transparent)",
-              }}
-              data-anim-child
-            >
+            <div className="mt-6" data-anim-child>
               {hasRichText(bulletsTitle) ? (
-                <h3 className={`block-card-title ${bullets.length > 0 ? "mb-2" : ""}`}>
+                <h3 className="block-lead">
                   <RichText value={bulletsTitle} />
                 </h3>
               ) : null}
               {bullets.length > 0 ? (
-                <ul className="block-body space-y-2">
+                <ul className={`dot-list block-body space-y-3 ${hasRichText(bulletsTitle) ? "mt-5" : ""}`}>
                   {bullets.map((bullet, index) => (
                     <li key={`${index}-${bullet.slice(0, 24)}`}>
-                      • <RichText value={bullet} />
+                      <RichText value={bullet} />
                     </li>
                   ))}
                 </ul>
@@ -241,9 +201,12 @@ export function Approche({ content }: ApprocheProps) {
             </div>
           ) : null}
           {hasRichText(quote) ? (
-            <p className="block-quote italic" data-anim-child>
+            <blockquote
+              className="band-card block-quote mt-8 border-l-2 border-[var(--primary-start)] px-5 py-[22px] md:px-8 md:py-7"
+              data-anim-child
+            >
               <RichText value={quote} />
-            </p>
+            </blockquote>
           ) : null}
         </div>
       </div>

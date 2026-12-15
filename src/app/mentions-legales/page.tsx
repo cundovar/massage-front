@@ -43,14 +43,21 @@ export default async function MentionsLegalesPage() {
   return (
     <main className="page-transition">
       <HeroCompact title={DEFAULT_MENTIONS.content.title} />
-      <section className="mx-auto max-w-4xl px-6 py-20" data-animate="section">
-        <div className="space-y-6">
-          {DEFAULT_MENTIONS.content.sections.map((section) => (
-            <article key={section.title} className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm" data-animate="section">
-              <h2 className="text-2xl" style={{ fontFamily: "var(--font-serif)" }} data-animate="title">{section.title}</h2>
-              <p className="mt-3 text-gray-600 leading-loose" data-animate="text">{section.content}</p>
-            </article>
-          ))}
+      <section className="band-base py-14 md:py-24" data-animate="section">
+        <div className="site-container">
+          <div className="mx-auto max-w-[800px]">
+            {DEFAULT_MENTIONS.content.sections.map((section) => (
+              <article
+                key={section.title}
+                className="border-t border-[var(--card-border)] py-8 first:border-t-0 first:pt-0 last:pb-0"
+                data-animate="section"
+              >
+                <h2 className="block-card-title" data-animate="title">{section.title}</h2>
+                <span className="gold-rule mt-4" aria-hidden="true" />
+                <p className="block-body mt-4" data-animate="text">{section.content}</p>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
     </main>

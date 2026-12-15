@@ -1,10 +1,12 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
-import { getImageUrl } from "@/lib/api";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { FALLBACK_SETTINGS } from "@/lib/defaultContent";
-import { HorizontalNav } from "@/components/layout/HorizontalNav";
+import { isActivePath, splitBookingItem } from "@/lib/navigation";
+import { MobileMenu } from "@/components/layout/MobileMenu";
+import { NavLink } from "@/components/layout/NavLink";
+import { SiteLogo } from "@/components/layout/SiteLogo";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import type { NavItem } from "@/types/navigation";
@@ -15,10 +17,14 @@ interface HeaderProps {
   initialSettings?: PublicSettings;
 }
 
+const MOBILE_MENU_ID = "mobile-menu";
+
 export function Header({ initialNavItems, initialSettings }: HeaderProps) {
   const pathname = usePathname();
   const [settings, setSettings] = useState<PublicSettings>(initialSettings ?? FALLBACK_SETTINGS);
-  const navItems = initialNavItems ?? [];
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const { menuItems, bookingItem } = useMemo(() => splitBookingItem(initialNavItems ?? []), [initialNavItems]);
 
   useEffect(() => {
     let cancelled = false;
@@ -44,77 +50,71 @@ export function Header({ initialNavItems, initialSettings }: HeaderProps) {
     };
   }, []);
 
-  const isAdminRoute = useMemo(() => pathname?.startsWith("/admin"), [pathname]);
-  if (isAdminRoute) {
+  if (pathname?.startsWith("/admin")) {
     return null;
   }
 
-  const isActive = (path: string): boolean => {
-    if (!pathname) return false;
-    if (path === "/") return pathname === "/";
-    return pathname === path || pathname.startsWith(`${path}/`);
-  };
-
+  // « transparent » : barre flottante translucide posée sur la bannière. Sinon : barre pleine qui reste en haut.
   const headerClass =
     settings.appearance.headerStyle === "transparent"
-      ? "top-0 left-2 right-2 md:left-4 md:right-4 z-50 fixed rounded-2xl px-4 py-2 md:py-3 backdrop-blur-md border-white/20 shadow-lg bg-transparent"
-      : settings.appearance.headerStyle === "solid"
-        ? "top-0 left-2 right-2 md:left-4 md:right-4 z-50 fixed rounded-2xl px-4 py-2 md:py-3 border border-[var(--card-border)] bg-[var(--background-alt)] shadow-lg"
-        : "top-0 left-2 right-2 md:left-4 md:right-4 z-50 sticky rounded-2xl px-4 py-2 md:py-3 backdrop-blur-md border border-[var(--card-border)] bg-[var(--background-alt)]/90 shadow-lg";
+      ? "fixed inset-x-0 border-transparent bg-[var(--background-alt)]/75 backdrop-blur-md"
+      : "sticky border-[var(--card-border)] bg-[var(--background-alt)]";
 
   return (
     <>
-      <header className={headerClass}>
-        <div className="mx-auto flex items-center justify-between gap-4">
-          <TransitionLink href="/" className="flex items-center gap-3 text-3xl leading-none font-serif text-[var(--text-primary)]">
-            {settings.general.logo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={getImageUrl(settings.general.logo) ?? settings.general.logo} alt={settings.general.siteName} className="h-9 w-auto rounded-sm" />
-            ) : null}
-            <span>{settings.general.siteName || "Helene"}</span>
-          </TransitionLink>
+      <header className={`top-0 z-50 h-[var(--nav-h)] border-b ${headerClass}`}>
+        <div className="mx-auto flex h-full max-w-[1440px] items-center gap-3 pr-[13px] pl-6 md:gap-7 md:pr-8 md:pl-10 xl:gap-10 xl:pr-[60px] xl:pl-[84px]">
+          <SiteLogo general={settings.general} />
 
-          <nav className="hidden flex-1 flex-wrap gap-1 text-sm md:flex" aria-label="Navigation principale">
-            {navItems.map((item) =>
-              item.isExternal ? (
-                <a
-                  key={item.slug}
-                  href={item.path}
-                  target={item.openInNewTab ? "_blank" : undefined}
-                  rel={item.openInNewTab ? "noopener noreferrer" : undefined}
-                  className="flex items-center gap-1 rounded-full px-4 py-2 text-[var(--text-primary)] transition-all duration-200 hover:bg-[color-mix(in_srgb,var(--primary-start)_12%,transparent)] hover:text-[var(--primary-end)]"
-                >
-                  {item.title}
-                  {item.openInNewTab && (
-                    <svg className="h-3 w-3 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                    </svg>
-                  )}
-                </a>
-              ) : (
-                <TransitionLink
-                  key={item.slug}
-                  href={item.path}
-                  className={`rounded-full px-4 py-2 transition-all duration-200 ${
-                    isActive(item.path)
-                      ? "font-medium text-[var(--text-on-primary)]"
-                      : "text-[var(--text-primary)] hover:bg-[color-mix(in_srgb,var(--primary-start)_12%,transparent)] hover:text-[var(--primary-end)]"
-                  }`}
-                  style={isActive(item.path) ? { background: "var(--gradient-primary)" } : undefined}
-                >
-                  {item.title}
-                </TransitionLink>
-              )
-            )}
+          <nav className="hidden gap-[18px] min-[1101px]:flex xl:gap-7" aria-label="Navigation principale">
+            {menuItems.map((item) => (
+              <NavLink
+                key={item.slug}
+                item={item}
+                active={!item.isExternal && isActivePath(pathname, item.path)}
+                className="site-menu-link"
+              />
+            ))}
           </nav>
 
-          <div className="hidden md:block">
+          <div className="flex items-center gap-3 min-[1101px]:gap-6">
             {settings.appearance.showDarkModeToggle ? <ThemeToggle /> : null}
+
+            <span className="hidden min-[1101px]:inline-flex">
+              {bookingItem ? (
+                <NavLink item={bookingItem} className="site-btn site-btn--gold site-btn--sm" />
+              ) : (
+                <TransitionLink href="/contact" className="site-btn site-btn--gold site-btn--sm">
+                  Réserver
+                </TransitionLink>
+              )}
+            </span>
+
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-controls={MOBILE_MENU_ID}
+              aria-expanded={menuOpen}
+              aria-label="Ouvrir le menu"
+              className="flex h-11 w-11 flex-col items-center justify-center gap-[5px] min-[1101px]:hidden"
+            >
+              <span className="h-0.5 w-[22px] bg-[var(--text-primary)]" />
+              <span className="h-0.5 w-[22px] bg-[var(--text-primary)]" />
+              <span className="h-0.5 w-[22px] bg-[var(--text-primary)]" />
+            </button>
           </div>
         </div>
       </header>
 
-      <HorizontalNav items={navItems} />
+      <MobileMenu
+        id={MOBILE_MENU_ID}
+        open={menuOpen}
+        onClose={closeMenu}
+        pathname={pathname}
+        menuItems={menuItems}
+        bookingItem={bookingItem}
+        settings={settings}
+      />
     </>
   );
 }

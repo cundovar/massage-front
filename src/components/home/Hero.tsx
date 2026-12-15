@@ -104,12 +104,13 @@ export function Hero({ content }: HeroProps) {
     return () => window.clearInterval(timer);
   }, [useImageBackground, imageSlides.length]);
 
+  // Voile sombre : horizontal sur ordinateur (texte à gauche), vertical sur téléphone (texte en bas).
+  const shadeOpacity = Math.min(1, (useImageBackground ? overlayOpacity : overlayOpacity * 0.35) * 2.2);
+  const onLightBackground = useThemeText;
+
   return (
     <section
-      className={[
-        "banner-text relative w-full overflow-hidden px-4 sm:px-6 md:px-12 min-h-[calc(100svh-109px)] md:min-h-[70vh] lg:min-h-[80vh]",
-        isBackgroundAnimation ? "rounded-3xl" : isTransparent ? "bg-transparent" : "glass-panel rounded-3xl",
-      ].join(" ")}
+      className={`banner-text relative flex min-h-[700px] w-full flex-col justify-end overflow-hidden md:min-h-[720px] md:justify-center ${isTransparent ? "bg-transparent" : ""}`}
       data-animate="section"
     >
       <div className="absolute inset-0">
@@ -119,80 +120,97 @@ export function Hero({ content }: HeroProps) {
           </ViewportAnimation>
         ) : (
           <>
-        {isTransparent ? null : useImageBackground ? (
-          imageSlides.map((slide, index) => (
-            <div
-              key={`${slide.title ?? "slide"}-${index}`}
-              className={`absolute inset-0 transition-opacity duration-1200 ${index === normalizedActiveSlideIndex ? "opacity-100" : "opacity-0"}`}
-            >
-              <Image
-                src={slide.imageUrl!}
-                alt={toPlainText(slide.title) || `Slide ${index + 1}`}
-                fill
-                priority={index === 0}
-                className="object-cover"
-                style={backgroundBlur > 0 ? { filter: `blur(${backgroundBlur}px)`, transform: "scale(1.03)" } : undefined}
-                sizes="100vw"
+            {isTransparent ? null : useImageBackground ? (
+              imageSlides.map((slide, index) => (
+                <div
+                  key={`${slide.title ?? "slide"}-${index}`}
+                  className={`absolute inset-0 transition-opacity duration-1200 ${index === normalizedActiveSlideIndex ? "opacity-100" : "opacity-0"}`}
+                >
+                  <Image
+                    src={slide.imageUrl!}
+                    alt={toPlainText(slide.title) || `Slide ${index + 1}`}
+                    fill
+                    priority={index === 0}
+                    className="object-cover object-[center_30%]"
+                    style={backgroundBlur > 0 ? { filter: `blur(${backgroundBlur}px)`, transform: "scale(1.03)" } : undefined}
+                    sizes="100vw"
+                  />
+                </div>
+              ))
+            ) : (
+              <div
+                className="absolute inset-0"
+                style={{
+                  background: content.gradientStart || content.gradientEnd
+                    ? `linear-gradient(135deg, ${gradientStart}, ${gradientEnd})`
+                    : "var(--band-strong)",
+                }}
               />
-            </div>
-          ))
-        ) : (
-          <div
-            className="absolute inset-0"
-            style={{ background: `linear-gradient(135deg, ${gradientStart}, ${gradientEnd})` }}
-          />
-        )}
-        {!isTransparent ? (
-          <>
-            <div className="absolute inset-0" />
-            <div className="absolute inset-0 bg-linear-to-b from-black/80 via-black/30 to-black/90" style={{ opacity: useImageBackground ? overlayOpacity : overlayOpacity * 0.35 }} />
-          </>
-        ) : null}
-        {AnimationComponent && animationMeta.mode === "overlay" ? (
-          <ViewportAnimation className="absolute inset-0">
-            <AnimationComponent />
-          </ViewportAnimation>
-        ) : null}
+            )}
+            {!isTransparent ? (
+              <>
+                <div
+                  className="absolute inset-0 md:hidden"
+                  style={{
+                    opacity: shadeOpacity,
+                    background: "linear-gradient(180deg, rgba(var(--photo-shade), 0.2) 0%, rgba(var(--photo-shade), 0.6) 40%, rgba(var(--photo-shade), 0.92) 100%)",
+                  }}
+                />
+                <div
+                  className="absolute inset-0 hidden md:block"
+                  style={{
+                    opacity: shadeOpacity,
+                    background: "linear-gradient(90deg, rgba(var(--photo-shade), 0.88) 0%, rgba(var(--photo-shade), 0.55) 50%, rgba(var(--photo-shade), 0.1) 100%)",
+                  }}
+                />
+              </>
+            ) : null}
+            {AnimationComponent && animationMeta.mode === "overlay" ? (
+              <ViewportAnimation className="absolute inset-0">
+                <AnimationComponent />
+              </ViewportAnimation>
+            ) : null}
           </>
         )}
       </div>
 
       <AnimationWrapper effect={entryAnimation} delay={Number.isFinite(entryAnimationDelay) ? entryAnimationDelay : 0}>
-        <div className="js-hero-content relative z-10 mx-auto flex md:min-h-[65vh] max-w-4xl flex-col items-center justify-start pt-20 pb-8 text-center md:justify-center md:py-12" style={{ color: textColor }}>
-          <div className="h-px w-24 bg-gold-default" />
-          {hasRichText(siteTitle) ? (
-            <h1 data-animate="title" className="mt-6 font-serif text-5xl leading-[0.95] font-extralight md:text-7xl">
-              <RichText value={siteTitle} />
-            </h1>
-          ) : null}
-          {hasRichText(content.siteSubtitle) ? (
-            <p className="mt-4 text-base md:text-lg" style={{ color: textColor, opacity: 0.9 }}>
-              <RichText value={content.siteSubtitle} />
-            </p>
-          ) : null}
+        <div className="js-hero-content site-container relative z-10 pt-24 pb-[50px] md:py-[72px]" style={{ color: textColor }}>
           {hasRichText(slideTitle) ? (
-            <p data-animate="text" className="mt-5 text-xl md:text-3xl" style={{ opacity: 0.9 }}>
+            <p
+              data-animate="text"
+              className="block-eyebrow"
+              style={{ color: onLightBackground ? "var(--accent-text)" : "var(--primary-start)" }}
+            >
               <RichText value={slideTitle} />
             </p>
           ) : null}
+          {hasRichText(siteTitle) ? (
+            <h1 data-animate="title" className="heading-hero-home mt-2.5 md:mt-3.5">
+              <RichText value={siteTitle} />
+            </h1>
+          ) : null}
+          <span className="gold-rule mt-4 w-12 md:mt-[18px] md:w-16" aria-hidden="true" />
+          {hasRichText(content.siteSubtitle) ? (
+            <p className="hero-caps mt-5 max-w-[260px] md:mt-[27px] md:max-w-none" style={{ color: "inherit", opacity: 0.9 }}>
+              <RichText value={content.siteSubtitle} />
+            </p>
+          ) : null}
           {hasRichText(activeSlide?.subtitle) ? (
-            <p data-animate="text" className="mt-7 max-w-2xl text-lg" style={{ opacity: 0.8 }}>
+            <p data-animate="text" className="mt-[18px] max-w-[540px] text-base leading-[1.75] md:mt-[22px] md:text-[19px]" style={{ opacity: 0.92 }}>
               <RichText value={activeSlide?.subtitle} />
             </p>
           ) : null}
           {content.buttonText ? (
-            content.buttonLink ? (
-              <TransitionLink
-                href={content.buttonLink}
-                className="mt-10 inline-flex rounded-full bg-gold-default px-7 py-3 text-sm font-semibold tracking-[0.1em] text-brown-darker uppercase hover:bg-gold-dark"
-              >
-                {content.buttonText}
-              </TransitionLink>
-            ) : (
-              <span className="mt-10 inline-flex rounded-full bg-gold-default px-7 py-3 text-sm font-semibold tracking-[0.1em] text-brown-darker uppercase">
-                {content.buttonText}
-              </span>
-            )
+            <div className="mt-7 flex flex-col gap-3 md:mt-9 md:flex-row md:gap-5">
+              {content.buttonLink ? (
+                <TransitionLink href={content.buttonLink} className="site-btn site-btn--gold md:min-w-[220px]">
+                  {content.buttonText}
+                </TransitionLink>
+              ) : (
+                <span className="site-btn site-btn--gold md:min-w-[220px]">{content.buttonText}</span>
+              )}
+            </div>
           ) : null}
         </div>
       </AnimationWrapper>

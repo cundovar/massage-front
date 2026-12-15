@@ -61,7 +61,7 @@ export default function AdminPreviewPage() {
   }
 
   return (
-    <main className="min-h-screen bg-white">
+    <main className="site-root min-h-screen bg-[var(--background)]">
       <PreviewCanvas sections={preview.sections} activeSection={preview.activeSection} onSelectSection={selectSection} />
     </main>
   );

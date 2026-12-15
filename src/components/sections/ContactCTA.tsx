@@ -22,27 +22,20 @@ export function ContactCTA({ content }: ContactCTAProps) {
   const buttonLink = content?.buttonLink?.trim() || "/contact";
 
   return (
-    <section
-      className="py-24 md:py-32"
-      style={{ background: "var(--gradient-primary)" }}
-      data-animate="section"
-    >
-      <div className="mx-auto max-w-4xl px-6 text-center">
+    <section className="band-strong py-16 text-center md:py-[104px]" data-animate="section">
+      <div className="site-container">
         {hasRichText(title) ? (
-          <h2 data-animate="title" className="block-title block-title--on-accent mb-6">
+          <h2 data-animate="title" className="block-title block-title--on-accent mx-auto max-w-[900px]">
             <RichText value={title} />
           </h2>
         ) : null}
         {hasRichText(subtitle) ? (
-          <p data-animate="text" className="block-body block-body--on-accent mx-auto mb-8 max-w-2xl">
+          <p data-animate="text" className="block-body block-body--on-accent mx-auto mt-[18px] max-w-[640px]">
             <RichText value={subtitle} />
           </p>
         ) : null}
         {buttonText.trim() ? (
-          <TransitionLink
-            href={buttonLink}
-            className="inline-flex rounded-full bg-[var(--card-bg)] px-8 py-4 font-medium text-[var(--text-primary)] transition hover:shadow-lg"
-          >
+          <TransitionLink href={buttonLink} className="site-btn site-btn--gold mt-8 w-full md:w-auto">
             {buttonText}
           </TransitionLink>
         ) : null}

@@ -18,21 +18,21 @@ export interface NeutralSectionContent {
 }
 
 const widthClasses: Record<NonNullable<NeutralSectionContent["width"]>, string> = {
-  narrow: "max-w-3xl",
-  normal: "max-w-5xl",
-  wide: "max-w-7xl",
+  narrow: "max-w-[800px]",
+  normal: "max-w-[1000px]",
+  wide: "max-w-none",
 };
 
 const spacingClasses: Record<NonNullable<NeutralSectionContent["spacing"]>, string> = {
   compact: "py-10 md:py-14",
-  normal: "py-16 md:py-20",
-  large: "py-24 md:py-28",
+  normal: "py-14 md:py-24",
+  large: "py-20 md:py-32",
 };
 
 const backgroundClasses: Record<NonNullable<NeutralSectionContent["background"]>, string> = {
-  transparent: "",
-  soft: "bg-[color-mix(in_srgb,var(--primary-start)_8%,transparent)]",
-  card: "border border-[var(--card-border)] bg-[var(--card-bg)] shadow-sm",
+  transparent: "band-base",
+  soft: "band-soft",
+  card: "band-card",
 };
 
 export function NeutralSection({ content }: { content: NeutralSectionContent }) {
@@ -44,15 +44,9 @@ export function NeutralSection({ content }: { content: NeutralSectionContent }) 
   const isCentered = align === "center";
 
   return (
-    <section className={`px-6 ${spacingClasses[spacing]}`}>
-      <div className={`mx-auto ${widthClasses[width]}`}>
-        <div
-          className={[
-            backgroundClasses[background],
-            background === "transparent" ? "" : "rounded-2xl px-6 py-10 md:px-10",
-            isCentered ? "text-center" : "text-left",
-          ].join(" ")}
-        >
+    <section className={`${backgroundClasses[background]} ${spacingClasses[spacing]}`}>
+      <div className="site-container">
+        <div className={`mx-auto ${widthClasses[width]} ${isCentered ? "text-center" : "text-left"}`}>
           {hasRichText(content.eyebrow) ? (
             <p className="block-eyebrow mb-3">
               <RichText value={content.eyebrow} />
@@ -60,19 +54,22 @@ export function NeutralSection({ content }: { content: NeutralSectionContent }) 
           ) : null}
 
           {hasRichText(content.title) ? (
-            <h2 className="block-title">
-              <RichText value={content.title} />
-            </h2>
+            <>
+              <h2 className="block-title">
+                <RichText value={content.title} />
+              </h2>
+              <span className={`gold-rule mt-5 ${isCentered ? "mx-auto" : ""}`} aria-hidden="true" />
+            </>
           ) : null}
 
           {hasRichText(content.subtitle) ? (
-            <p className={`block-body mt-4 ${isCentered ? "mx-auto max-w-3xl" : "max-w-3xl"}`}>
+            <p className={`block-body mt-5 ${isCentered ? "mx-auto max-w-[800px]" : "max-w-[800px]"}`}>
               <RichText value={content.subtitle} />
             </p>
           ) : null}
 
           {paragraphs.length > 0 ? (
-            <div className={`block-body mt-7 space-y-4 ${isCentered ? "mx-auto max-w-3xl" : "max-w-3xl"}`}>
+            <div className={`block-body mt-7 space-y-4 ${isCentered ? "mx-auto max-w-[800px]" : "max-w-[800px]"}`}>
               {paragraphs.map((paragraph, index) => (
                 <p key={`${index}-${paragraph.slice(0, 24)}`}>
                   <RichText value={paragraph} />
@@ -84,8 +81,7 @@ export function NeutralSection({ content }: { content: NeutralSectionContent }) 
           {content.buttonText?.trim() && content.buttonLink ? (
             <TransitionLink
               href={content.buttonLink}
-              className="mt-8 inline-flex rounded-full px-6 py-3 text-sm font-medium text-[var(--btn-text)] transition hover:opacity-90"
-              style={{ background: "var(--btn-bg)" }}
+              className="site-btn site-btn--gold mt-8"
             >
               {content.buttonText}
             </TransitionLink>

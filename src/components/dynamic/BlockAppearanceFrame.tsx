@@ -54,8 +54,8 @@ const widthClasses: Record<NonNullable<BlockAppearance["width"]>, string> = {
 
 const radiusClasses: Record<NonNullable<BlockAppearance["radius"]>, string> = {
   none: "",
-  md: "rounded-2xl",
-  lg: "rounded-3xl",
+  md: "rounded-[var(--card-radius)]",
+  lg: "rounded-lg",
 };
 
 const visibilityClasses: Record<string, string> = {
@@ -80,14 +80,10 @@ function getBackgroundStyle(background: NonNullable<BlockAppearance["background"
   }
 
   if (background === "accent") {
-    return {
-      background: "linear-gradient(135deg, color-mix(in srgb, var(--primary-start) 18%, transparent), color-mix(in srgb, var(--primary-end) 12%, transparent))",
-    };
+    return { background: "color-mix(in srgb, var(--primary-start) 18%, var(--background))" };
   }
 
-  return {
-    background: "color-mix(in srgb, var(--primary-start) 8%, transparent)",
-  };
+  return { background: "var(--band)" };
 }
 
 export function BlockAppearanceFrame({ appearance, children }: BlockAppearanceFrameProps) {

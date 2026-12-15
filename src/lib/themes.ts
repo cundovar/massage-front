@@ -1,4 +1,4 @@
-export type ThemePreset = "ayurveda" | "spa-luxe" | "nature" | "zen" | "energique";
+export type ThemePreset = "helene" | "ayurveda" | "spa-luxe" | "nature" | "zen" | "energique";
 
 export interface ThemeColors {
   primaryStart: string;
@@ -9,6 +9,14 @@ export interface ThemeColors {
   backgroundAlt: string;
   cardBg: string;
   cardBorder: string;
+  /** Couleur d'accent lisible en texte (sur-titres, prix). Par défaut : accent mélangé au texte. */
+  accentText?: string;
+  /** Fond des bandes claires alternées. Par défaut : fond légèrement teinté. */
+  band?: string;
+  /** Fond des bandes fortes (appel à l'action, contact) et ses textes. Par défaut : couleurs du footer. */
+  bandStrong?: string;
+  onBandStrong?: string;
+  bandStrongMuted?: string;
 }
 
 export interface ThemeConfig {
@@ -18,6 +26,12 @@ export interface ThemeConfig {
   dark: ThemeColors;
   typography: {
     fontHeading: string;
+    /** Texte courant. Par défaut : Inter. */
+    fontBody?: string;
+    /** Petites capitales (sur-titres, menu, boutons). Par défaut : police du texte. */
+    fontCaps?: string;
+    headingWeight?: string;
+    bodyWeight?: string;
   };
   buttons: {
     bg: string;
@@ -43,6 +57,67 @@ export interface ThemeConfig {
 }
 
 export const THEME_PRESETS: Record<ThemePreset, ThemeConfig> = {
+  helene: {
+    name: "Hélène",
+    description: "Crème, or et vert sauge, identité de la maquette",
+    colors: {
+      primaryStart: "#D4AF37",
+      primaryEnd: "#C49F2C",
+      textPrimary: "#3B3633",
+      textSecondary: "#6E665F",
+      background: "#FDF8F1",
+      backgroundAlt: "#FFFFFF",
+      cardBg: "#F4EDE2",
+      cardBorder: "#DCD2C3",
+      accentText: "#8F6F17",
+      band: "#E9DFD0",
+      bandStrong: "#5E6650",
+      onBandStrong: "#FDF8F1",
+      bandStrongMuted: "#D8DCCB",
+    },
+    dark: {
+      primaryStart: "#D4AF37",
+      primaryEnd: "#C49F2C",
+      textPrimary: "#F3ECDF",
+      textSecondary: "#B8AA9A",
+      background: "#241914",
+      backgroundAlt: "#2C1F19",
+      cardBg: "#3D2D25",
+      cardBorder: "#4F3E34",
+      accentText: "#D4AF37",
+      band: "#33251F",
+      bandStrong: "#3A3F2F",
+      onBandStrong: "#F3ECDF",
+      bandStrongMuted: "#B9C0A6",
+    },
+    typography: {
+      fontHeading: "Cormorant Garamond",
+      fontBody: "Mulish",
+      fontCaps: "Jost",
+      headingWeight: "300",
+      bodyWeight: "300",
+    },
+    buttons: {
+      bg: "#D4AF37",
+      text: "#2A1D18",
+      radius: "24px",
+    },
+    cards: {
+      radius: "4px",
+    },
+    footer: {
+      bg: "#F6EFE4",
+      text: "#3B3633",
+      textMuted: "#6E665F",
+      border: "#DCD2C3",
+      linkHover: "#8F6F17",
+      accent: "#D4AF37",
+      surface: "#1E1511",
+      glow: "#D4AF37",
+      radius: "0",
+      patternOpacity: "0",
+    },
+  },
   ayurveda: {
     name: "Ayurveda",
     description: "Tons dores, chaleureux, tradition indienne",
@@ -311,11 +386,51 @@ export function readableTextOn(...backgrounds: string[]): string {
   return worstWithLight >= worstWithDark ? LIGHT_TEXT : DARK_TEXT;
 }
 
+/** Polices chargées par next/font dans app/layout.tsx : nom de famille -> variable CSS. */
+const FONT_VARIABLES: Record<string, string> = {
+  "Cormorant Garamond": "var(--font-cormorant)",
+  Jost: "var(--font-jost)",
+  Mulish: "var(--font-mulish)",
+  "DM Serif Display": "var(--font-serif)",
+  "Playfair Display": "var(--font-playfair)",
+  Inter: "var(--font-sans)",
+};
+
+function fontStack(family: string, generic: string): string {
+  const variable = FONT_VARIABLES[family];
+  return `${variable ? `${variable}, ` : ""}"${family}", ${generic}`;
+}
+
+/** Couleurs dérivées : valeur du thème si elle existe, sinon calculée depuis ses couleurs de base. */
+function derivedColors(colors: ThemeColors, accent: string, hasCustomAccent: boolean, strong: { bg: string; text: string; muted: string }) {
+  return {
+    accentText: !hasCustomAccent && colors.accentText
+      ? colors.accentText
+      : `color-mix(in srgb, ${accent} 45%, ${colors.textPrimary})`,
+    band: colors.band ?? `color-mix(in srgb, ${accent} 10%, ${colors.background})`,
+    bandStrong: colors.bandStrong ?? strong.bg,
+    onBandStrong: colors.onBandStrong ?? strong.text,
+    bandStrongMuted: colors.bandStrongMuted ?? strong.muted,
+  };
+}
+
 export function generateThemeCSS(theme: ThemeConfig, customAccentColor?: string): string {
   const primaryStart = customAccentColor || theme.colors.primaryStart;
   const primaryEnd = theme.colors.primaryEnd;
   const darkPrimaryStart = customAccentColor || theme.dark.primaryStart;
   const darkPrimaryEnd = theme.dark.primaryEnd;
+  const hasCustomAccent = Boolean(customAccentColor);
+  const light = derivedColors(theme.colors, primaryStart, hasCustomAccent, {
+    bg: theme.footer.bg,
+    text: theme.footer.text,
+    muted: theme.footer.textMuted,
+  });
+  const dark = derivedColors(theme.dark, darkPrimaryStart, hasCustomAccent, {
+    bg: theme.footer.surface,
+    text: theme.dark.textPrimary,
+    muted: theme.dark.textSecondary,
+  });
+  const fontBody = theme.typography.fontBody ?? "Inter";
 
   return `
     :root, [data-theme="light"] {
@@ -339,7 +454,17 @@ export function generateThemeCSS(theme: ThemeConfig, customAccentColor?: string)
       --btn-border: ${theme.buttons.border || "transparent"};
       --btn-radius: ${theme.buttons.radius};
 
-      --font-heading: "${theme.typography.fontHeading}", serif;
+      --font-heading: ${fontStack(theme.typography.fontHeading, "serif")};
+      --font-body: ${fontStack(fontBody, "sans-serif")};
+      --font-caps: ${fontStack(theme.typography.fontCaps ?? fontBody, "sans-serif")};
+      --heading-weight: ${theme.typography.headingWeight ?? "400"};
+      --body-weight: ${theme.typography.bodyWeight ?? "400"};
+
+      --accent-text: ${light.accentText};
+      --band: ${light.band};
+      --band-strong: ${light.bandStrong};
+      --on-band-strong: ${light.onBandStrong};
+      --band-strong-muted: ${light.bandStrongMuted};
 
       --color-primary-start: ${primaryStart};
       --color-primary-end: ${primaryEnd};
@@ -374,6 +499,12 @@ export function generateThemeCSS(theme: ThemeConfig, customAccentColor?: string)
 
       --card-bg: ${theme.dark.cardBg};
       --card-border: ${theme.dark.cardBorder};
+
+      --accent-text: ${dark.accentText};
+      --band: ${dark.band};
+      --band-strong: ${dark.bandStrong};
+      --on-band-strong: ${dark.onBandStrong};
+      --band-strong-muted: ${dark.bandStrongMuted};
 
       --color-primary-start: ${darkPrimaryStart};
       --color-primary-end: ${darkPrimaryEnd};
