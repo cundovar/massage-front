@@ -242,7 +242,7 @@ export const FALLBACK_SETTINGS: PublicSettings = {
     confirmationMessage: "Merci pour votre demande. Je vous recontacte dans les 24h.",
   },
   appearance: {
-    themePreset: "ayurveda",
+    themePreset: "helene",
     useCustomAccent: false,
     customAccentColor: null,
     headerStyle: "sticky",

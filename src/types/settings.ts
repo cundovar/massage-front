@@ -1,4 +1,4 @@
-export type ThemePreset = "ayurveda" | "spa-luxe" | "nature" | "zen" | "energique";
+export type ThemePreset = "helene" | "ayurveda" | "spa-luxe" | "nature" | "zen" | "energique";
 export type HeaderStyle = "transparent" | "solid" | "sticky";
 
 export interface SiteSettings {

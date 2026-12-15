@@ -17,28 +17,29 @@ export function GenericGallerySection({ content }: { content: GenericGalleryCont
   const grid = getCardGrid(content._appearance?.layout, { defaultTablet: 2, defaultDesktop: 3 });
 
   return (
-    <section className="px-6 py-16 md:px-12">
-      <div className="mx-auto max-w-6xl">
+    <section className="band-base py-14 md:py-24">
+      <div className="site-container">
         {hasRichText(content.title) ? (
           <ScrollReveal>
-            <h2 className="block-title mb-8 text-center">
+            <h2 className="block-title text-center">
               <RichText value={content.title} />
             </h2>
+            <span className="gold-rule mx-auto mb-10 mt-5 md:mb-14" aria-hidden="true" />
           </ScrollReveal>
         ) : null}
 
-        <div className={`grid gap-6 ${grid.className}`}>
+        <div className={`grid gap-4 md:gap-6 ${grid.className}`}>
           {images.map((image, index) => {
             const url = getImageUrl(image);
             if (!url) return null;
             return (
               <ScrollReveal key={`gallery-${index}`} delay={index * 0.1}>
-                <div className="glass-panel relative aspect-square overflow-hidden rounded-2xl">
+                <div className="relative aspect-square overflow-hidden rounded-[var(--card-radius)] bg-[var(--card-bg)]">
                   <Image
                     src={url}
                     alt=""
                     fill
-                    className="object-cover transition-transform duration-500 hover:scale-105"
+                    className="object-cover"
                   />
                 </div>
               </ScrollReveal>

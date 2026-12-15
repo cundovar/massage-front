@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { BottomNav } from "@/components/layout/BottomNav";
-import { SwipeMenu } from "@/components/layout/SwipeMenu";
 import { SiteAnalytics } from "@/components/analytics/SiteAnalytics";
 import { TransitionProvider } from "@/contexts/TransitionContext";
 import { PageWrapper } from "@/components/transitions/PageWrapper";
@@ -63,16 +62,16 @@ export function AppShell({ children, initialNavItems, initialSettings }: AppShel
 
   return (
     <TransitionProvider>
-      <div className="min-h-screen overflow-x-hidden bg-transparent text-(--color-text-primary)">
-        <Header initialNavItems={navItems} initialSettings={initialSettings} />
-        <PageWrapper>
-          <main className="pt-0 pb-24 sm:px-8 md:px-12 md:pb-8 lg:px-20 xl:pt-20">{children}</main>
-        </PageWrapper>
-        <Footer initialSettings={initialSettings} />
-      </div>
+      <div className="site-root">
+        {/* overflow-x: clip (et non hidden) pour que l'en-tête « sticky » reste collé en haut. */}
+        <div className="min-h-screen overflow-x-clip bg-transparent text-(--color-text-primary)">
+          <Header initialNavItems={navItems} initialSettings={initialSettings} />
+          <PageWrapper>{children}</PageWrapper>
+          <Footer initialSettings={initialSettings} />
+        </div>
 
-      <BottomNav showThemeToggle={showMobileToggle} />
-      <SwipeMenu initialNavItems={navItems} />
+        <BottomNav showThemeToggle={showMobileToggle} />
+      </div>
       <SiteAnalytics />
     </TransitionProvider>
   );

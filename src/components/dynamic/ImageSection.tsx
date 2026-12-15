@@ -18,13 +18,13 @@ export function ImageSection({ content }: ImageSectionProps) {
   if (!imageUrl) return <EmptyBlockPlaceholder icon={ImageIcon} title="Image" hint="Choisissez une photo dans la section « Images » du bloc." />;
 
   return (
-    <section className="mx-auto max-w-4xl px-6 py-16">
-      <figure>
-        <div className="relative aspect-[16/9] overflow-hidden rounded-2xl">
+    <section className="band-base py-14 md:py-20">
+      <figure className="site-container">
+        <div className="relative mx-auto aspect-[16/9] max-w-[960px] overflow-hidden rounded-[var(--card-radius)]">
           <Image src={imageUrl} alt={content.alt || ""} fill className="object-cover" />
         </div>
         {hasRichText(content.caption) ? (
-          <figcaption className="block-body mt-4 text-center text-sm">
+          <figcaption className="block-body mx-auto mt-4 max-w-[960px] text-center text-sm">
             <RichText value={content.caption} />
           </figcaption>
         ) : null}

@@ -4,7 +4,7 @@ import { AnimatedSection } from "@/components/ui/AnimatedSection";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { RichText } from "@/components/dynamic/RichText";
 import { getImageUrl } from "@/lib/api";
-import { hasRichText, toPlainText } from "@/lib/richText";
+import { hasRichText } from "@/lib/richText";
 import type { BlockAppearance } from "@/components/dynamic/BlockAppearanceFrame";
 import { getCardGrid, type GridColumnCount } from "@/components/dynamic/responsiveLayout";
 
@@ -56,22 +56,22 @@ export function ServicesPreview({ services = [], content }: ServicesPreviewProps
   const gridCols = `${grid.className} ${widestColumns === 1 ? "max-w-md mx-auto" : widestColumns === 2 ? "max-w-3xl mx-auto" : ""}`;
 
   return (
-    <section className="bg-transparent py-24 md:py-32" data-animate="section">
-      <div className="mx-auto max-w-7xl px-6">
-        <AnimatedSection className="mb-16 text-center">
+    <section className="band-soft py-14 md:py-24" data-animate="section">
+      <div className="site-container">
+        <AnimatedSection>
           {hasRichText(subtitle) ? (
-            <p className="block-eyebrow mb-4">
+            <p className="block-eyebrow">
               <RichText value={subtitle} />
             </p>
           ) : null}
           {hasRichText(title) ? (
-            <h2 data-animate="title" className="block-title">
+            <h2 data-animate="title" className="block-title mt-3.5 max-w-[720px]">
               <RichText value={title} />
             </h2>
           ) : null}
         </AnimatedSection>
 
-        <div className={`grid gap-8 ${gridCols}`}>
+        <div className={`mt-8 grid gap-4 md:mt-14 md:gap-6 ${gridCols}`}>
           {useManualItems
             ? manualItems.map((item, index) => (
                 <ServiceCard
@@ -103,7 +103,6 @@ export function ServicesPreview({ services = [], content }: ServicesPreviewProps
                 );
               })}
         </div>
-
       </div>
     </section>
   );
@@ -131,69 +130,59 @@ function ServiceCard({ index, name, category, description, price, image, link }:
   const imageUrl = getImageUrl(resolveImageValue(image));
 
   return (
-    <AnimatedSection delay={index * 150} className="group">
-      <article
-        className="h-full overflow-hidden bg-transparent shadow-sm transition-all duration-300 hover:shadow-xl"
-        style={{ borderRadius: "var(--card-radius)" }}
-      >
-        {/* Image ou placeholder */}
-        <div className="relative aspect-[4/3] overflow-hidden">
+    <AnimatedSection delay={index * 150}>
+      <article>
+        {/* Carte photo entièrement cliquable : photo plein cadre, voile sombre en bas, texte clair. */}
+        <TransitionLink
+          href={link}
+          className="group relative flex h-[420px] flex-col justify-between overflow-hidden rounded-[var(--card-radius)] bg-[var(--band-strong)] px-6 pb-[26px] pt-6 text-[var(--on-photo)] md:h-[500px] md:px-8 md:pb-8 md:pt-7"
+        >
           {imageUrl ? (
             <Image
               src={imageUrl}
-              alt={toPlainText(name)}
+              alt=""
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              className="object-cover transition-transform duration-500 group-hover:scale-105"
+              className="object-cover"
             />
-          ) : (
-            <div
-              className="flex h-full w-full items-center justify-center"
-              style={{
-                background: "linear-gradient(to bottom right, var(--primary-start), var(--primary-end))",
-                opacity: 0.15,
-              }}
-            >
-              <span className="text-6xl opacity-50">✨</span>
-            </div>
-          )}
-        </div>
+          ) : null}
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(var(--photo-shade),0.05)_0%,rgba(var(--photo-shade),0.15)_40%,rgba(var(--photo-shade),0.88)_100%)]"
+          />
 
-        <div className="p-6">
-          {/* Catégorie + Prix */}
-          {(hasRichText(category) || price?.trim()) && (
-            <div className="mb-3 flex items-center gap-2 text-sm text-[var(--text-secondary)]">
-              {hasRichText(category) && (
-                <span>
-                  <RichText value={category} />
-                </span>
-              )}
-              {hasRichText(category) && price?.trim() && <span>•</span>}
-              {price?.trim() && <span className="font-medium text-[var(--primary-start)]">{price}</span>}
-            </div>
-          )}
-
-          {/* Nom */}
-          <h3 className="block-card-title mb-2">
-            <RichText value={name} />
-          </h3>
-
-          {/* Description */}
-          {hasRichText(description) && (
-            <p className="block-body mb-4 line-clamp-2">
-              <RichText value={description} />
-            </p>
-          )}
-
-          {/* Lien */}
-          <TransitionLink
-            href={link}
-            className="group/link inline-flex items-center gap-2 text-sm font-medium text-[var(--text-primary)]"
+          <span
+            aria-hidden="true"
+            className="relative font-[family-name:var(--font-heading)] text-2xl font-light leading-[1.15] text-[color-mix(in_srgb,var(--on-photo)_80%,transparent)]"
           >
-            Découvrir
-            <span className="transition-transform group-hover/link:translate-x-1">→</span>
-          </TransitionLink>
-        </div>
+            {String(index + 1).padStart(2, "0")}
+          </span>
+
+          <div className="relative">
+            {hasRichText(category) ? (
+              <p className="block-eyebrow text-[var(--primary-start)]">
+                <RichText value={category} />
+              </p>
+            ) : null}
+            <h3 className="mt-2 font-[family-name:var(--font-heading)] text-[1.875rem] font-light leading-[1.15] md:text-[2.125rem]">
+              <RichText value={name} />
+            </h3>
+            {hasRichText(description) ? (
+              <p className="mt-2 line-clamp-2 text-[0.9375rem] leading-[1.6] text-[var(--on-photo-muted)]">
+                <RichText value={description} />
+              </p>
+            ) : null}
+            <div className="mt-2 flex items-center justify-between gap-4">
+              <span className="text-[0.9375rem] text-[var(--on-photo-muted)]">{price?.trim() ? price : ""}</span>
+              <span
+                aria-hidden="true"
+                className="grid h-11 w-11 flex-none place-items-center rounded-full border border-[color-mix(in_srgb,var(--on-photo)_60%,transparent)] font-[family-name:var(--font-caps)] text-base font-medium transition-colors group-hover:bg-[color-mix(in_srgb,var(--on-photo)_15%,transparent)]"
+              >
+                →
+              </span>
+            </div>
+          </div>
+        </TransitionLink>
       </article>
     </AnimatedSection>
   );

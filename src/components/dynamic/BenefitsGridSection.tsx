@@ -2,6 +2,7 @@ import { AnimationWrapper, type AnimationEffect } from "@/components/animations/
 import { RichText } from "@/components/dynamic/RichText";
 import { hasRichText } from "@/lib/richText";
 import { getBlockLayout, getCardGrid } from "@/components/dynamic/responsiveLayout";
+import { BENEFIT_COLUMN_DIVIDER, BenefitColumn, RoundFeature } from "@/components/shared/BenefitBlocks";
 
 export interface BenefitsGridContent {
   leftTitle?: string;
@@ -20,39 +21,6 @@ interface BenefitsGridSectionProps {
   content: BenefitsGridContent;
 }
 
-function BenefitsColumn({ subtitle, title, items }: { subtitle: string; title: string; items: string[] }) {
-  const visibleItems = items.filter((item) => hasRichText(item));
-
-  if (!hasRichText(subtitle) && !hasRichText(title) && visibleItems.length === 0) return null;
-
-  return (
-    <div>
-      {hasRichText(subtitle) ? (
-        <p className="block-eyebrow mb-4">
-          <RichText value={subtitle} />
-        </p>
-      ) : null}
-      {hasRichText(title) ? (
-        <h3 className="block-card-title">
-          <RichText value={title} />
-        </h3>
-      ) : null}
-      {visibleItems.length > 0 ? (
-        <ul className="block-body mt-6 space-y-3">
-          {visibleItems.map((item, index) => (
-            <li key={`${index}-${item.slice(0, 24)}`} className="flex items-start gap-3">
-              <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[var(--primary-start)]" />
-              <span>
-                <RichText value={item} />
-              </span>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </div>
-  );
-}
-
 export function BenefitsGridSection({ content }: BenefitsGridSectionProps) {
   const {
     leftTitle = "Pour vos equipes",
@@ -69,32 +37,47 @@ export function BenefitsGridSection({ content }: BenefitsGridSectionProps) {
   const visibleTags = tags.filter((tag) => hasRichText(tag));
   const grid = getCardGrid(getBlockLayout(content), { defaultTablet: 2, defaultDesktop: 2, max: 2 });
 
+  // Filet vertical entre les colonnes seulement quand elles sont côte à côte sur tablette et ordinateur.
+  const divided = grid.tabletColumns === 2 && grid.desktopColumns === 2;
+
   return (
     <AnimationWrapper effect={animation} delay={animationDelay}>
-      <section className="mx-auto max-w-6xl px-6 py-20">
-        <div className={`grid gap-10 ${grid.className}`}>
-          <BenefitsColumn subtitle={leftSubtitle} title={leftTitle} items={leftItems} />
-          <BenefitsColumn subtitle={rightSubtitle} title={rightTitle} items={rightItems} />
-        </div>
-
-        {visibleTags.length > 0 ? (
-          <div className="mt-12 flex flex-wrap gap-3">
-            {visibleTags.map((tag, index) => (
-              <span
-                key={`${index}-${tag.slice(0, 24)}`}
-                className="block-body rounded-full border border-[var(--card-border)] px-4 py-2 text-sm"
-              >
-                <RichText value={tag} />
-              </span>
-            ))}
+      <section className="band-card py-14 md:py-24">
+        <div className="site-container">
+          <div className={`mx-auto grid max-w-[1000px] gap-y-10 ${grid.className}`}>
+            <BenefitColumn subtitle={leftSubtitle} title={leftTitle} items={leftItems} className="md:px-10" />
+            <BenefitColumn
+              subtitle={rightSubtitle}
+              title={rightTitle}
+              items={rightItems}
+              className={`md:px-10 ${divided ? BENEFIT_COLUMN_DIVIDER : ""}`}
+            />
           </div>
-        ) : null}
 
-        {hasRichText(quote) ? (
-          <blockquote className="block-quote mt-12 border-l-4 border-[var(--primary-start)] pl-6 italic">
-            <RichText value={quote} />
-          </blockquote>
-        ) : null}
+          {visibleTags.length > 0 ? (
+            <ul className="mt-12 flex flex-col items-center gap-8 md:mt-16 md:flex-row md:flex-wrap md:items-start md:justify-center md:gap-y-10">
+              {visibleTags.map((tag, index) => (
+                <li
+                  key={`${index}-${tag.slice(0, 24)}`}
+                  className="flex w-full max-w-[270px] flex-col items-center gap-5 text-center md:w-[270px]"
+                >
+                  <RoundFeature icon="✦">
+                    <RichText value={tag} />
+                  </RoundFeature>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
+          {hasRichText(quote) ? (
+            <>
+              <span className="gold-rule mx-auto mt-12 md:mt-16" aria-hidden="true" />
+              <blockquote className="block-quote mx-auto mt-6 max-w-[800px] text-center">
+                <RichText value={quote} />
+              </blockquote>
+            </>
+          ) : null}
+        </div>
       </section>
     </AnimationWrapper>
   );

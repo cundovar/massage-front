@@ -8,6 +8,7 @@ import type { EntrepriseContent } from "@/types";
 import { RichText } from "@/components/dynamic/RichText";
 import { hasRichText } from "@/lib/richText";
 import { getBlockLayout, getCardGrid } from "@/components/dynamic/responsiveLayout";
+import { BENEFIT_COLUMN_DIVIDER, BenefitColumn, RoundFeature } from "@/components/shared/BenefitBlocks";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -82,132 +83,80 @@ export function MassageAmma({ content }: MassageAmmaProps) {
 
   const grid = getCardGrid(getBlockLayout(content), { defaultTablet: 2, defaultDesktop: 2, max: 2 });
 
+  // Filet vertical entre les colonnes seulement quand elles sont côte à côte sur tablette et ordinateur.
+  const divided = grid.tabletColumns === 2 && grid.desktopColumns === 2;
+
   return (
-    <section className="scroll-mt-28 overflow-hidden border-t border-[var(--card-border)] px-5 pt-24 sm:px-0 sm:pt-28 lg:pt-0" aria-labelledby="entreprise">
-      <div className="space-y-16">
-        <ScrollReveal>
-          <div className="space-y-6 text-center">
-            <div className="flex justify-center">
-              <div className="h-px w-12 bg-[color-mix(in_srgb,var(--primary-start)_60%,transparent)]" />
-            </div>
-            {hasRichText(content.title) ? (
-              <h2 id="entreprise" className="block-title">
-                <RichText value={content.title} />
-              </h2>
-            ) : null}
-            {hasRichText(content.subtitle) ? (
-              <p className="block-body mx-auto max-w-3xl">
-                <RichText value={content.subtitle} />
-              </p>
-            ) : null}
-          </div>
-        </ScrollReveal>
-
-        <div className={`mx-auto grid max-w-5xl gap-16 ${grid.className}`}>
+    <section className="scroll-mt-28 overflow-hidden" aria-labelledby="entreprise">
+      {/* Présentation + caractéristiques : bande crème */}
+      <div className="band-base pb-12 pt-14 md:pb-14 md:pt-24">
+        <div className="site-container">
           <ScrollReveal>
-            <div className="border border-[var(--card-border)] bg-[var(--card-bg)] p-10">
-              <div className="mb-8 flex justify-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--primary-start)_20%,transparent)] bg-[color-mix(in_srgb,var(--primary-start)_10%,transparent)]">
-                  <svg className="h-7 w-7 text-[var(--primary-start)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-                    />
-                  </svg>
-                </div>
-              </div>
-              {hasRichText(content.teamTitle) ? (
-                <h3 className="block-card-title mb-8 text-center">
-                  <RichText value={content.teamTitle} />
-                </h3>
+            <div className="text-center">
+              {hasRichText(content.title) ? (
+                <h2 id="entreprise" className="block-title">
+                  <RichText value={content.title} />
+                </h2>
               ) : null}
-              {teamBenefits.length > 0 ? (
-              <ul className="block-body space-y-4">
-                {teamBenefits.map((item, index) => (
-                  <li key={`${index}-${item.slice(0, 24)}`} className="flex items-start">
-                    <svg className="mr-3 mt-1 h-5 w-5 flex-shrink-0 text-[color-mix(in_srgb,var(--primary-start)_60%,transparent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                    </svg>
-                    <span>
-                      <RichText value={item} />
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <span className="gold-rule mx-auto mt-5" aria-hidden="true" />
+              {hasRichText(content.subtitle) ? (
+                <p className="block-body mx-auto mt-6 max-w-[800px]">
+                  <RichText value={content.subtitle} />
+                </p>
               ) : null}
             </div>
           </ScrollReveal>
 
           <ScrollReveal>
-            <div className="border border-[var(--card-border)] bg-[var(--card-bg)] p-10">
-              <div className="mb-8 flex justify-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--primary-start)_20%,transparent)] bg-[color-mix(in_srgb,var(--primary-start)_10%,transparent)]">
-                  <svg className="h-7 w-7 text-[var(--primary-start)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-                    />
-                  </svg>
-                </div>
-              </div>
-              {hasRichText(content.companyTitle) ? (
-                <h3 className="block-card-title mb-8 text-center">
-                  <RichText value={content.companyTitle} />
-                </h3>
-              ) : null}
-              {companyBenefits.length > 0 ? (
-              <ul className="block-body space-y-4">
-                {companyBenefits.map((item, index) => (
-                  <li key={`${index}-${item.slice(0, 24)}`} className="flex items-start">
-                    <svg className="mr-3 mt-1 h-5 w-5 flex-shrink-0 text-[color-mix(in_srgb,var(--primary-start)_60%,transparent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                    </svg>
-                    <span>
-                      <RichText value={item} />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              ) : null}
-            </div>
-          </ScrollReveal>
-        </div>
-
-        <ScrollReveal>
-          <div className="mx-auto max-w-4xl border-2 border-[color-mix(in_srgb,var(--primary-start)_30%,transparent)] bg-[var(--card-bg)] p-12">
-            <div ref={iconContainerRef} className="flex flex-wrap items-center justify-center gap-8">
+            <div ref={iconContainerRef} className="mt-10 flex flex-wrap justify-center gap-y-8 md:mt-14">
               {characteristicItems.slice(0, 4).map((label, index) => (
-                <div key={`${index}-${label.slice(0, 24)}`} data-amma-icon className="flex max-lg:w-1/2 flex-col items-center space-y-2">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--primary-start)_20%,transparent)] bg-[color-mix(in_srgb,var(--primary-start)_10%,transparent)]">
-                    <svg className="h-8 w-8 text-[var(--primary-start)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={characteristics[index]?.path ?? characteristics[0].path} />
-                    </svg>
-                  </div>
-                  <span className="block-body text-sm">
+                <div
+                  key={`${index}-${label.slice(0, 24)}`}
+                  data-amma-icon
+                  className="flex flex-col items-center gap-5 px-3 text-center max-lg:w-1/2 lg:w-[270px]"
+                >
+                  <RoundFeature
+                    icon={
+                      <svg className="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.25} d={characteristics[index]?.path ?? characteristics[0].path} />
+                      </svg>
+                    }
+                  >
                     <RichText value={label} />
-                  </span>
+                  </RoundFeature>
                 </div>
               ))}
             </div>
-
-            {hasRichText(content.quote) ? (
-              <>
-                <div className="my-8 flex justify-center">
-                  <div className="h-px w-24 bg-[color-mix(in_srgb,var(--primary-start)_30%,transparent)]" />
-                </div>
-
-                <p className="block-quote mx-auto max-w-2xl text-center italic">
-                  <RichText value={content.quote} />
-                </p>
-              </>
-            ) : null}
-          </div>
-        </ScrollReveal>
+          </ScrollReveal>
+        </div>
       </div>
+
+      {/* Bénéfices : bande carte, deux colonnes séparées d'un filet */}
+      <div className="band-card py-14 md:py-24">
+        <div className="site-container">
+          <div className={`mx-auto grid max-w-[1000px] gap-y-10 ${grid.className}`}>
+            <ScrollReveal>
+              <BenefitColumn title={content.teamTitle} items={teamBenefits} className="md:px-10" />
+            </ScrollReveal>
+            <ScrollReveal className={divided ? BENEFIT_COLUMN_DIVIDER : ""}>
+              <BenefitColumn title={content.companyTitle} items={companyBenefits} className="md:px-10" />
+            </ScrollReveal>
+          </div>
+        </div>
+      </div>
+
+      {hasRichText(content.quote) ? (
+        <div className="band-base py-14 md:py-24">
+          <div className="site-container">
+            <ScrollReveal>
+              <span className="gold-rule mx-auto" aria-hidden="true" />
+              <p className="block-quote mx-auto mt-6 max-w-[800px] text-center">
+                <RichText value={content.quote} />
+              </p>
+            </ScrollReveal>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

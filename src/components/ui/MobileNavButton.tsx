@@ -40,9 +40,9 @@ function getVariantClasses(variant: MobileNavVariant, isActive: boolean): string
 function getVariantStyle(variant: MobileNavVariant, isActive: boolean): CSSProperties {
   if (variant === "primary") {
     return {
-      borderColor: "color-mix(in srgb, var(--text-primary) 55%, transparent)",
-      color: "var(--text-primary)",
-      background: "transparent",
+      borderColor: "var(--btn-border)",
+      color: "var(--btn-text)",
+      background: "var(--btn-bg)",
     };
   }
 
@@ -56,20 +56,14 @@ function getVariantStyle(variant: MobileNavVariant, isActive: boolean): CSSPrope
 
   // Default variant
   if (isActive) {
-    return {
-      color: "var(--primary-end)",
-      background: "color-mix(in srgb, var(--primary-start) 15%, transparent)",
-    };
+    return { color: "var(--accent-text)" };
   }
 
-  return {
-    color: "var(--text-primary)",
-    opacity: 0.75,
-  };
+  return { color: "var(--text-secondary)" };
 }
 
 function getBaseClasses(variant: MobileNavVariant, isActive: boolean): string {
-  const radius = variant === "primary" ? "rounded-lg" : variant === "default" ? "rounded-xl" : "rounded-full";
+  const radius = variant === "default" ? "rounded-xl" : "rounded-full";
   const padding = variant === "primary" ? "px-5 py-2.5" : "px-3 py-2";
 
   return `relative flex flex-col items-center gap-0.5 ${radius} ${padding} transition-all duration-200 active:scale-95 focus-visible:ring-2 focus-visible:ring-[var(--primary-start)] focus-visible:ring-offset-2 focus-visible:outline-none ${getVariantClasses(
@@ -95,11 +89,11 @@ export function MobileNavLinkButton({
       style={getVariantStyle(variant, isActive)}
     >
       {icon}
-      <span className="text-[10px] font-medium">{label}</span>
+      <span className="font-[family-name:var(--font-caps)] text-[10px] font-medium tracking-[1.2px] uppercase">{label}</span>
       {variant === "default" && isActive ? (
         <span
           className="absolute -bottom-0.5 h-1 w-4 rounded-full"
-          style={{ background: "var(--gradient-primary)" }}
+          style={{ background: "var(--primary-start)" }}
         />
       ) : null}
     </TransitionLink>
@@ -123,11 +117,11 @@ export function MobileNavButton({
       style={getVariantStyle(variant, isActive)}
     >
       {icon}
-      <span className="text-[10px] font-medium">{label}</span>
+      <span className="font-[family-name:var(--font-caps)] text-[10px] font-medium tracking-[1.2px] uppercase">{label}</span>
       {variant === "default" && isActive ? (
         <span
           className="absolute -bottom-0.5 h-1 w-4 rounded-full"
-          style={{ background: "var(--gradient-primary)" }}
+          style={{ background: "var(--primary-start)" }}
         />
       ) : null}
     </button>

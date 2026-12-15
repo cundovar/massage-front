@@ -27,38 +27,19 @@ export function ServiceCard({
   className = "",
 }: ServiceCardProps) {
   return (
-    <article
-      className={`
-        group
-        flex flex-col
-        rounded-[24px]
-        border border-[var(--primary-start)]/15
-        bg-[var(--card-bg)]/90
-        p-8 md:p-10
-        shadow-xl shadow-black/[0.03]
-        backdrop-blur-md
-        transition-all duration-500
-        hover:border-[var(--primary-start)]/25
-        hover:shadow-2xl hover:shadow-black/[0.08]
-        ${className}
-      `}
-    >
-      {/* Catégorie / Sous-titre */}
+    <article className={`flex flex-col items-center text-center ${className}`}>
       {hasRichText(category) ? (
         <p className="block-eyebrow mb-3">
           <RichText value={category} />
         </p>
       ) : null}
 
-      {/* Titre principal */}
       <h3 className="block-card-title">
         <RichText value={title} />
       </h3>
 
-      {/* Ligne décorative */}
-      <div className="my-5 h-px w-16 bg-gradient-to-r from-[var(--primary-start)] to-transparent" />
+      <span className="gold-rule my-3" aria-hidden="true" />
 
-      {/* Description */}
       {hasRichText(description) ? (
         <p className="block-body flex-grow">
           <RichText value={description} />
@@ -67,61 +48,31 @@ export function ServiceCard({
         <div className="flex-grow" />
       )}
 
-      {/* Bloc prix */}
       {prices.length > 0 ? (
-        <div className="mt-8 space-y-3">
+        <ul className="mt-3 space-y-1.5">
           {prices.map((price, index) => (
-            <div
+            <li
               key={`${price.label}-${index}`}
-              className="
-                flex items-center justify-between
-                rounded-2xl
-                border border-[var(--card-border)]
-                bg-[var(--background-alt)]/80
-                px-5 py-4
-                transition-colors duration-300
-                hover:bg-[var(--background-alt)]
-              "
+              className="font-[family-name:var(--font-caps)] text-[15px] leading-[1.5] text-[var(--accent-text)]"
             >
-              <span className="block-body text-sm font-medium">
-                {price.label}
-              </span>
-              <span className="text-2xl font-semibold text-[var(--primary-start)]">
-                {typeof price.price === "number" ? formatPrice(price.price) : null}
-                {price.unit ? (
-                  <span className="block-body ml-1 text-sm font-normal">
-                    / {price.unit}
-                  </span>
-                ) : null}
-              </span>
-            </div>
+              {[price.label, typeof price.price === "number" ? formatPrice(price.price) : null]
+                .filter(Boolean)
+                .join(" · ")}
+              {price.unit ? ` / ${price.unit}` : null}
+            </li>
           ))}
-        </div>
+        </ul>
       ) : null}
 
-      {/* Bouton CTA */}
       {showBookingButton ? (
-        <div className="mt-8">
-          <TransitionLink
-            href={bookingUrl}
-            target={bookingLinkNewTab ? "_blank" : undefined}
-            rel={bookingLinkNewTab ? "noopener noreferrer" : undefined}
-            className="
-              inline-flex w-full items-center justify-center
-              rounded-full
-              px-8 py-4
-              text-sm font-semibold text-[var(--btn-text)]
-              shadow-lg shadow-[var(--primary-start)]/20
-              transition-all duration-300
-              hover:scale-[1.02] hover:shadow-xl hover:shadow-[var(--primary-start)]/30
-              active:scale-[0.98]
-              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary-start)] focus-visible:ring-offset-2
-            "
-            style={{ background: "var(--btn-bg)" }}
-          >
-            Réserver ce soin
-          </TransitionLink>
-        </div>
+        <TransitionLink
+          href={bookingUrl}
+          target={bookingLinkNewTab ? "_blank" : undefined}
+          rel={bookingLinkNewTab ? "noopener noreferrer" : undefined}
+          className="site-btn site-btn--gold-line site-btn--sm mt-6"
+        >
+          Réserver ce soin
+        </TransitionLink>
       ) : null}
     </article>
   );

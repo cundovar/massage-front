@@ -23,28 +23,34 @@ export function TextSection({ content }: TextSectionProps) {
     mediaFirstByDefault: true,
   });
 
+  // Avec photo : bloc « soin » de la maquette (photo + texte sur bande carte). Sans photo : texte centré étroit.
   return (
-    <section className="mx-auto max-w-4xl px-6 py-16">
-      {hasRichText(content.title) ? (
-        <h2 className="block-title mb-8">
-          <RichText value={content.title} />
-        </h2>
-      ) : null}
-      <div className={imageUrl ? `grid items-center gap-8 ${split.container}` : ""}>
+    <section className={`${imageUrl ? "band-card" : "band-base"} py-14 md:py-20`}>
+      <div className={`site-container ${imageUrl ? `grid items-center gap-8 lg:gap-20 ${split.container}` : "max-w-[calc(800px+2*var(--gutter))] text-center"}`}>
         {imageUrl ? (
-          <div className={`relative aspect-[4/3] overflow-hidden rounded-2xl ${split.media}`}>
-            <Image src={imageUrl} alt="" fill className="object-cover" />
+          <div className={`relative aspect-[4/3] overflow-hidden rounded-[var(--card-radius)] ${split.media}`}>
+            <Image src={imageUrl} alt="" fill className="object-cover" sizes="(max-width: 768px) 100vw, 560px" />
           </div>
         ) : null}
-        {paragraphs.length > 0 ? (
-          <div className={`block-body space-y-4 ${split.text}`}>
-            {paragraphs.map((paragraph, index) => (
-              <p key={`${index}-${paragraph.slice(0, 24)}`}>
-                <RichText value={paragraph} />
-              </p>
-            ))}
-          </div>
-        ) : null}
+        <div className={imageUrl ? split.text : ""}>
+          {hasRichText(content.title) ? (
+            <>
+              <h2 className="block-title">
+                <RichText value={content.title} />
+              </h2>
+              <span className={`gold-rule mt-4 ${imageUrl ? "" : "mx-auto"}`} aria-hidden="true" />
+            </>
+          ) : null}
+          {paragraphs.length > 0 ? (
+            <div className="block-body mt-4 space-y-4">
+              {paragraphs.map((paragraph, index) => (
+                <p key={`${index}-${paragraph.slice(0, 24)}`}>
+                  <RichText value={paragraph} />
+                </p>
+              ))}
+            </div>
+          ) : null}
+        </div>
       </div>
     </section>
   );

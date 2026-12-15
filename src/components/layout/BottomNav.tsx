@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Flower2, CalendarHeart, MessageCircle, Moon, Sun } from "lucide-react";
 import { MobileNavButton, MobileNavLinkButton } from "@/components/ui/MobileNavButton";
+import { isActivePath } from "@/lib/navigation";
 
 interface BottomNavProps {
   showThemeToggle?: boolean;
@@ -48,11 +49,7 @@ export function BottomNav({ showThemeToggle = true }: BottomNavProps) {
     return null;
   }
 
-  const isActive = (path: string): boolean => {
-    if (!pathname) return false;
-    if (path === "/") return pathname === "/";
-    return pathname === path || pathname.startsWith(`${path}/`);
-  };
+  const isActive = (path: string): boolean => isActivePath(pathname, path);
 
   function toggleTheme() {
     const nextTheme = theme === "light" ? "dark" : "light";
@@ -63,22 +60,6 @@ export function BottomNav({ showThemeToggle = true }: BottomNavProps) {
 
   const isDark = theme === "dark";
 
-  const navStyle: React.CSSProperties = isDark
-    ? {
-        background: "linear-gradient(135deg, rgba(41,37,36,0.95) 0%, rgba(28,25,23,0.98) 100%)",
-        backdropFilter: "blur(20px) saturate(180%)",
-        WebkitBackdropFilter: "blur(20px) saturate(180%)",
-        border: "1px solid rgba(255,206,103,0.15)",
-        boxShadow: "0 8px 32px rgba(0,0,0,0.4), 0 2px 8px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.05)",
-      }
-    : {
-        background: "linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(253,248,243,0.98) 100%)",
-        backdropFilter: "blur(20px) saturate(180%)",
-        WebkitBackdropFilter: "blur(20px) saturate(180%)",
-        border: "1px solid rgba(255,206,103,0.3)",
-        boxShadow: "0 8px 32px rgba(246,126,84,0.15), 0 2px 8px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.9)",
-      };
-
   return (
     <nav
       className={`fixed right-0 bottom-0 left-0 z-50 safe-bottom transition-transform duration-300 md:hidden ${
@@ -86,10 +67,7 @@ export function BottomNav({ showThemeToggle = true }: BottomNavProps) {
       }`}
       aria-label="Navigation mobile"
     >
-      <div
-        className="mx-3 mb-3 flex items-center justify-around rounded-2xl px-2 py-3 transition-all duration-300"
-        style={navStyle}
-      >
+      <div className="flex items-center justify-around border-t border-[var(--card-border)] bg-[var(--background-alt)] px-2 py-2">
         <MobileNavLinkButton
           href="/"
           icon={<Flower2 className="h-5 w-5" strokeWidth={1.75} />}

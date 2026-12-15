@@ -59,6 +59,10 @@ function themePalette(): string[] {
   return THEME_COLORS.map((name) => styles.getPropertyValue(name).trim()).filter(Boolean);
 }
 
+// Le corps du canevas reprend le fond et la typographie de `.site-root`, qui entoure les pages sur le site public.
+const CANVAS_CSS =
+  "body { background-color: var(--background) !important; color: var(--text-primary) !important; font-family: var(--font-body) !important; font-weight: var(--body-weight) !important; font-size: 16px !important; line-height: 1.8 !important; letter-spacing: var(--tracking-text) !important; -webkit-font-smoothing: antialiased; }";
+
 /** The canvas iframe needs the theme variables and fonts of the site to preview the blocks faithfully. */
 function copySiteStyles(canvas: Window) {
   const { document: frame } = canvas;
@@ -192,7 +196,7 @@ export function GrapesEditor({
             (instance) => advanceComponents(instance, { pages: false }),
             (instance) => richTextExtensions(instance, RICH_TEXT_OPTIONS),
           ],
-          canvasCss: "body { background-color: var(--background) !important; }",
+          canvasCss: CANVAS_CSS,
           i18n: { locale: "fr", detectLocale: false, messages: { fr } },
           colorPicker: { appendTo: "body", showPalette: true, palette: [themePalette()] },
           deviceManager: { devices: GRAPES_DEVICES },
