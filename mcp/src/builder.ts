@@ -152,12 +152,12 @@ export class BuilderSession {
         lines.push(`${"  ".repeat(depth)}${path}  ${describe(component)}`);
       }
       const children = component.components();
-      if (depth >= maxDepth && children.length > 0) {
-        lines.push(`${"  ".repeat(depth + 1)}… ${children.length} enfant(s), relire avec cette cible pour les voir`);
-        return;
-      }
       // Un élément qui ne contient que du texte l'affiche déjà sur sa ligne.
       if (children.length > 0 && children.every((child: Component) => child.get("type") === "textnode")) {
+        return;
+      }
+      if (depth >= maxDepth && children.length > 0) {
+        lines.push(`${"  ".repeat(depth + 1)}… ${children.length} enfant(s), relire avec cette cible pour les voir`);
         return;
       }
       children.forEach((child: Component, index: number) => walk(child, path === "" ? String(index) : `${path}.${index}`, path === "" ? 0 : depth + 1));

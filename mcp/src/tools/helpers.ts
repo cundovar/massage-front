@@ -17,7 +17,7 @@ interface ToolOptions<Shape extends ZodRawShape> {
 }
 
 function isContent(value: unknown): value is ToolContent {
-  return Array.isArray(value) && value.every((item) => item && typeof item === "object" && "type" in item);
+  return Array.isArray(value) && value.length > 0 && value.every((item) => item && typeof item === "object" && "type" in item);
 }
 
 export function text(value: unknown): ToolContent {
