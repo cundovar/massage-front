@@ -448,3 +448,17 @@ export type {
   PageResponse,
   PublicSettings,
 };
+
+/** Page telle qu'elle s'afficherait une fois la version publiée. Le jeton tient lieu d'autorisation. */
+export async function getPreviewPage(token: string, slug: string): Promise<PageResponse | null> {
+  try {
+    const response = await fetchWithTimeout(
+      `${API_BASE_URL}/api/preview/${encodeURIComponent(token)}/pages/${encodeURIComponent(slug)}`,
+      { cache: "no-store" },
+    );
+
+    return response.ok ? ((await response.json()) as PageResponse) : null;
+  } catch {
+    return null;
+  }
+}
