@@ -1,0 +1,33 @@
+{
+  "name": "massage-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "esbuild src/server.ts --bundle --platform=node --format=esm --packages=external --tsconfig=tsconfig.json --outfile=dist/server.mjs",
+    "start": "node dist/server.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.20.0",
+    "express": "^5.1.0",
+    "grapesjs": "0.23.9",
+    "grapesjs-advance-components": "2.4.0",
+    "grapesjs-blocks-basic": "1.0.2",
+    "grapesjs-parser-postcss": "1.0.3",
+    "grapesjs-rte-extensions": "1.0.13",
+    "jsdom": "^26.1.0",
+    "playwright": "1.66.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/jsdom": "^21.1.7",
+    "@types/node": "^22",
+    "esbuild": "^0.25.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5"
+  }
+}

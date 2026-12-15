@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Serveur MCP : paquet à part, avec ses propres dépendances.
+    "mcp/**",
   ]),
 ]);
 

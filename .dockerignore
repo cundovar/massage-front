@@ -1,0 +1,6 @@
+node_modules
+.next
+.git
+mcp/node_modules
+mcp/dist
+**/.env
