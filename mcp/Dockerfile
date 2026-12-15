@@ -9,7 +9,8 @@ RUN cd mcp && npm ci --no-audit --no-fund
 
 COPY src ./src
 COPY mcp ./mcp
-RUN cd mcp && npm run build && npm prune --omit=dev
+# Le serveur tourne sous pwuser : il doit pouvoir lire les fichiers, quels que soient les droits du dossier copié.
+RUN cd mcp && npm run build && npm prune --omit=dev && chmod -R a+rX /app
 
 ENV NODE_ENV=production PORT=3000
 EXPOSE 3000
