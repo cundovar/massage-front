@@ -625,3 +625,49 @@ export async function updateAdminPassword(
 
   return (await response.json()) as UpdatePasswordResponse;
 }
+
+export type SiteBuilderVersionStatus = "draft" | "published" | "archived";
+
+export interface SiteBuilderVersion {
+  id: number;
+  status: SiteBuilderVersionStatus;
+  label: string | null;
+  author: string;
+  source: "editor" | "mcp";
+  pages: { id: number; slug: string }[];
+  /** Brouillon créé avant une modification du site : le publier écraserait cette modification. */
+  stale: boolean;
+  previewToken: string;
+  createdAt: string;
+  updatedAt: string;
+  publishedAt: string | null;
+}
+
+async function sendAdminApi<T>(method: string, path: string, token: string, body?: unknown): Promise<T> {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${token}`, ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+
+  if (!response.ok) {
+    const error = (await response.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(error?.error ?? "Action impossible.");
+  }
+
+  return (await response.json()) as T;
+}
+
+export async function fetchSiteBuilderVersions(token: string): Promise<SiteBuilderVersion[]> {
+  const data = await fetchAdminApi<{ items: SiteBuilderVersion[] }>("/api/admin/site-builder/versions", token);
+  return data.items;
+}
+
+/** Met en ligne un brouillon ou restaure une archive. `force` publie un brouillon dépassé. */
+export async function publishSiteBuilderVersion(token: string, id: number, force = false): Promise<SiteBuilderVersion & { slugs: string[] }> {
+  return sendAdminApi("POST", `/api/admin/site-builder/versions/${id}/publish`, token, { force });
+}
+
+export async function deleteSiteBuilderVersion(token: string, id: number): Promise<void> {
+  await sendAdminApi("DELETE", `/api/admin/site-builder/versions/${id}`, token);
+}
